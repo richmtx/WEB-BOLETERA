@@ -1,0 +1,209 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  height: 100%;
+}
+
+/* La hoja: papel con margen sin imprimir. El texto va en una rejilla propia
+   (arte / panel / pie) para que nunca quede encima de la ilustración. */
+.hoja {
+  --hondo: 1.75rem;
+  --margen: clamp(0.5rem, 2.6cqi, 0.8rem);
+  --aire: clamp(0.75rem, 4.4cqi, 1.35rem);
+
+  position: relative;
+  display: grid;
+  grid-template: 'arte' minmax(clamp(15.5rem, 74cqi, 24rem), 1fr) 'panel' auto 'pie' auto / minmax(0, 1fr);
+  height: 100%;
+  min-height: 158cqi;
+  padding: var(--margen);
+  color: var(--letra);
+  background: var(--tinta-papel);
+  text-decoration: none;
+  transform: rotate(var(--giro));
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline-width: 5px;
+    outline-offset: 5px;
+  }
+}
+
+.arte {
+  grid-area: arte;
+  margin-bottom: calc(var(--hondo) * -1);
+}
+
+/* Una sola mancha recortada detrás del nombre y del pie */
+.hoja::before {
+  content: '';
+  grid-row: panel-start / pie-end;
+  grid-column: panel-start / panel-end;
+  z-index: 1;
+  background: var(--panel);
+  clip-path: var(--corte-arriba);
+}
+
+.panel {
+  grid-area: panel;
+  z-index: 2;
+  padding: calc(var(--hondo) + var(--espacio-2)) var(--aire) var(--espacio-3);
+}
+
+.datos {
+  display: contents;
+}
+
+.pie {
+  grid-area: pie;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espacio-1) var(--espacio-4);
+  z-index: 2;
+  padding: var(--espacio-2) var(--aire) var(--aire);
+}
+
+.recinto {
+  display: grid;
+  flex: 1 1 8rem;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+
+  strong {
+    font-weight: 750;
+    font-stretch: 108%;
+  }
+}
+
+.precio {
+  font: 400 clamp(2.5rem, 13.5cqi, 3.9rem) / 0.82 var(--letra-cartel);
+  white-space: nowrap;
+
+  small {
+    font: 700 var(--texto-chico) / 1 var(--letra-datos);
+  }
+}
+
+.fecha,
+.ciudad,
+.sello {
+  grid-area: arte;
+  z-index: 2;
+}
+
+.fecha {
+  align-self: start;
+  justify-self: start;
+}
+
+.talon {
+  display: grid;
+  justify-items: center;
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-3);
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font: 700 var(--texto-chico) / 1.2 var(--letra-datos);
+  text-transform: uppercase;
+
+  b {
+    font: 400 clamp(3.6rem, 21cqi, 5.6rem) / 0.84 var(--letra-cartel);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ciudad {
+  align-self: start;
+  justify-self: end;
+  max-height: calc(100% - 1rem);
+  padding: var(--espacio-3) var(--espacio-1);
+  color: var(--tinta-negro);
+  background: var(--tinta-papel);
+  /* cqw y no cqi: en texto vertical, cqi mediría el alto */
+  font: 400 max(0.9rem, min(10cqw, 2.3rem, 58cqw / var(--largo))) / 1 var(--letra-cartel);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.fecha-derecha {
+  .fecha {
+    justify-self: end;
+  }
+
+  .ciudad {
+    justify-self: start;
+    rotate: 180deg;
+  }
+
+  .sello {
+    justify-self: end;
+  }
+}
+
+.sello {
+  align-self: end;
+  justify-self: start;
+  margin: 0 var(--espacio-3) var(--espacio-4);
+}
+
+.agotado {
+  .arte {
+    opacity: 0.45;
+  }
+
+  .sello {
+    place-self: end center;
+    margin: 0 0 var(--espacio-12);
+  }
+}
+
+/* Formato ancho: arte a un lado, texto al otro */
+@container (min-width: 35rem) {
+  .hoja {
+    --hondo: 2rem;
+    --aire: clamp(1rem, 2.6cqi, 1.75rem);
+
+    grid-template: 'arte panel' 1fr 'arte pie' auto / 41fr 59fr;
+    min-height: 74cqi;
+  }
+
+  .hoja::before {
+    clip-path: var(--corte-izquierda);
+  }
+
+  .arte {
+    margin: 0 calc(var(--hondo) * -1) 0 0;
+  }
+
+  .panel {
+    display: grid;
+    align-items: end;
+    padding: var(--aire) var(--aire) var(--espacio-6) calc(var(--hondo) + var(--aire));
+  }
+
+  .pie {
+    margin-left: var(--hondo);
+  }
+
+  .talon b {
+    font-size: clamp(4rem, 12cqi, 7rem);
+  }
+
+  .ciudad {
+    font-size: max(0.9rem, min(5cqw, 2.8rem, 54cqw / var(--largo)));
+  }
+
+  .precio {
+    font-size: clamp(3rem, 9cqi, 5rem);
+  }
+
+  .hoja:not(.fecha-derecha) .ciudad {
+    margin-right: var(--espacio-3);
+  }
+
+  .sello {
+    margin: 0 var(--espacio-6) var(--espacio-6);
+  }
+}

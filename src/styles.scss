@@ -1,1 +1,129 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@fontsource-variable/league-gothic/wdth.css' as letra-cartel;
+@use '@fontsource-variable/archivo/wdth.css' as letra-datos;
+
+:root {
+  /* Tintas */
+  --tinta-negro: #17130f;
+  --tinta-papel: #f6f0e2;
+  --tinta-bermellon: #ee4b2b;
+  --tinta-amarillo: #f7b911;
+  --tinta-azul: #2347a5;
+  --tinta-rosa: #f59bb0;
+  --tinta-turquesa: #1fa6a0;
+
+  /* Usos */
+  --color-pared: #ddd2bb;
+  --color-texto: var(--tinta-negro);
+  --color-foco: var(--tinta-azul);
+
+  /* Tipografías */
+  --letra-cartel: 'League Gothic Variable', 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  --letra-datos: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --texto-chico: 0.8125rem;
+  --texto-base: 1rem;
+  --texto-medio: 1.25rem;
+  --texto-grande: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+  --texto-gigante: clamp(4rem, 2rem + 11vw, 11rem);
+
+  /* Espacios (múltiplos de 4 px) */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+  --espacio-16: 4rem;
+  --margen-pagina: clamp(1rem, 3.4vw, 4rem);
+
+  /* Tiempos */
+  --tiempo-toque: 140ms;
+  --tiempo-salida: 200ms;
+  --tiempo-reacomodo: 420ms;
+  --tiempo-pegado: 460ms;
+  --tiempo-escalon: 55ms;
+  --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-golpe: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--color-texto);
+  background: var(--color-pared) url('/texturas/grano.svg');
+  font: 400 var(--texto-base) / 1.5 var(--letra-datos);
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 4px solid var(--color-foco);
+  outline-offset: 4px;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Botón y enlace con aspecto de etiqueta impresa */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: var(--espacio-2) var(--espacio-6);
+  border: 0;
+  border-radius: 0;
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font: 700 var(--texto-base) / 1.2 var(--letra-datos);
+  font-stretch: 112%;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--tiempo-toque) var(--curva-salida);
+
+  &:hover {
+    transform: rotate(-1.5deg) scale(1.03);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .boton:hover,
+  .boton:active {
+    transform: none;
+  }
+}

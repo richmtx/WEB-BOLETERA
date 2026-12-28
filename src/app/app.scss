@@ -1,0 +1,25 @@
+.saltar {
+  position: fixed;
+  z-index: 100;
+  inset: var(--espacio-2) auto auto var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font-weight: 700;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+main {
+  display: block;
+  min-height: 100dvh;
+  /* Los carteles pueden asomarse al moverse sin ensanchar la página */
+  overflow-x: clip;
+
+  &:focus {
+    outline: none;
+  }
+}

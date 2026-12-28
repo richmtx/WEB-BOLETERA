@@ -1,0 +1,41 @@
+<a
+  class="hoja"
+  data-hoja
+  [routerLink]="['/eventos', evento().id]"
+  [attr.aria-labelledby]="'nombre-' + evento().id"
+  [attr.aria-describedby]="'datos-' + evento().id"
+  [class.agotado]="evento().boletosDisponibles <= 0"
+  [class.fecha-derecha]="diseno().fechaALaDerecha"
+  [style.--panel]="'var(--tinta-' + diseno().panel + ')'"
+  [style.--letra]="'var(--tinta-' + letra() + ')'"
+  [style.--corte-arriba]="recortes().arriba"
+  [style.--corte-izquierda]="recortes().izquierda"
+>
+  <app-ilustracion class="arte" [dibujo]="diseno()" />
+
+  <div class="panel">
+    <h2 [id]="'nombre-' + evento().id"><app-titular-cartel [nombre]="evento().nombre" /></h2>
+  </div>
+
+  <div class="datos" [id]="'datos-' + evento().id">
+    <time class="fecha" [attr.datetime]="evento().fecha">
+      <span class="solo-lectores">{{ fecha().completa }}. </span>
+      <span class="talon" aria-hidden="true">
+        <span>{{ fecha().diaSemana }}</span>
+        <b>{{ fecha().dia }}</b>
+        <span>{{ fecha().mes }} {{ fecha().anio }}</span>
+      </span>
+    </time>
+    @if (ciudad()) {
+      <span class="ciudad" [style.--largo]="largoCiudad()">{{ ciudad() }}<span class="solo-lectores">. </span></span>
+    }
+    <app-sello class="sello" [boletos]="evento().boletosDisponibles" />
+    <span class="pie">
+      <span class="recinto">
+        <strong>{{ recinto() }}</strong>
+        <span aria-hidden="true">{{ fecha().hora }}</span>
+      </span>
+      <span class="precio">{{ precio() }} <small>MXN</small></span>
+    </span>
+  </div>
+</a>

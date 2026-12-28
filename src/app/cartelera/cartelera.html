@@ -1,0 +1,62 @@
+<header>
+  <h1 data-texto="Boletera">Boletera</h1>
+  <p class="cuenta" role="status">
+    @if (servicio.estado() === 'listo' && servicio.eventos().length) {
+      <b>{{ visibles().length }}</b>
+      {{ visibles().length === 1 ? 'evento' : 'eventos' }}
+    }
+  </p>
+  <app-buscador
+    [texto]="texto()"
+    [ciudad]="ciudadElegida()"
+    [ciudades]="ciudades()"
+    (cambiaTexto)="buscar($event)"
+    (cambiaCiudad)="elegirCiudad($event)"
+  />
+</header>
+
+@switch (servicio.estado()) {
+  @case ('cargando') {
+    <app-siluetas />
+  }
+  @case ('error') {
+    <app-aviso
+      role="alert"
+      titulo="Se nos despegó la cartelera"
+      texto="No pudimos traer los eventos. Revisa tu conexión y vuelve a intentarlo."
+    >
+      <button class="boton" type="button" (click)="servicio.cargar()">Reintentar</button>
+    </app-aviso>
+  }
+  @case ('listo') {
+    @if (!servicio.eventos().length) {
+      <app-aviso
+        titulo="La pared está limpia"
+        texto="Todavía no hay eventos próximos. Vuelve pronto: aquí pegaremos los siguientes carteles."
+      />
+    } @else {
+      <!-- La lista sigue en la página aunque quede vacía, para que los carteles puedan despegarse -->
+      <ul class="pared" appInclinacion [appReacomodo]="visibles()">
+        @for (evento of visibles(); track evento.id; let i = $index) {
+          <li
+            animate.leave="arrancado"
+            [class.ancho-2]="anchos()[2][i]"
+            [class.ancho-3]="anchos()[3][i]"
+            [class.ancho-4]="anchos()[4][i]"
+            [style.--orden]="i"
+          >
+            <div class="pegado"><app-cartel [evento]="evento" /></div>
+          </li>
+        }
+      </ul>
+      @if (!visibles().length) {
+        <app-aviso
+          titulo="Ningún cartel coincide"
+          texto="Prueba con otro nombre, otro recinto u otra ciudad."
+        >
+          <button class="boton" type="button" (click)="limpiar()">Limpiar filtros</button>
+        </app-aviso>
+      }
+    }
+  }
+}

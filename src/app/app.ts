@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map, pairwise } from 'rxjs';
 
 @Component({
   imports: [RouterOutlet],
@@ -8,5 +10,27 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('boletera-web');
+  private readonly contenido = viewChild.required<ElementRef<HTMLElement>>('contenido');
+
+  constructor() {
+    // Al cambiar de página (no de filtros), el foco pasa al contenido nuevo.
+    inject(Router)
+      .events.pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        map((evento) => evento.urlAfterRedirects.split(/[?#]/)[0]),
+        pairwise(),
+        filter(([anterior, actual]) => anterior !== actual),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.enfocar());
+  }
+
+  protected irAlContenido(evento: Event): void {
+    evento.preventDefault();
+    this.enfocar();
+  }
+
+  private enfocar(): void {
+    this.contenido().nativeElement.focus({ preventScroll: true });
+  }
 }
