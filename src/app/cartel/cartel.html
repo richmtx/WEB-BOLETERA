@@ -1,20 +1,38 @@
-<a
-  class="hoja"
-  data-hoja
-  [routerLink]="['/eventos', evento().id]"
-  [attr.aria-labelledby]="'nombre-' + evento().id"
-  [attr.aria-describedby]="'datos-' + evento().id"
-  [class.agotado]="evento().boletosDisponibles <= 0"
-  [class.fecha-derecha]="diseno().fechaALaDerecha"
-  [style.--panel]="'var(--tinta-' + diseno().panel + ')'"
-  [style.--letra]="'var(--tinta-' + letra() + ')'"
-  [style.--corte-arriba]="recortes().arriba"
-  [style.--corte-izquierda]="recortes().izquierda"
->
+@if (enlace()) {
+  <a
+    class="hoja"
+    data-hoja
+    [routerLink]="['/eventos', evento().id]"
+    [attr.aria-labelledby]="'nombre-' + evento().id"
+    [attr.aria-describedby]="'datos-' + evento().id"
+    [class.agotado]="evento().boletosDisponibles <= 0"
+    [class.fecha-derecha]="diseno().fechaALaDerecha"
+    [style.--corte-arriba]="recortes().arriba"
+    [style.--corte-izquierda]="recortes().izquierda"
+  >
+    <ng-container [ngTemplateOutlet]="impreso" />
+  </a>
+} @else {
+  <div
+    class="hoja"
+    [class.agotado]="evento().boletosDisponibles <= 0"
+    [class.fecha-derecha]="diseno().fechaALaDerecha"
+    [style.--corte-arriba]="recortes().arriba"
+    [style.--corte-izquierda]="recortes().izquierda"
+  >
+    <ng-container [ngTemplateOutlet]="impreso" />
+  </div>
+}
+
+<ng-template #impreso>
   <app-ilustracion class="arte" [dibujo]="diseno()" />
 
   <div class="panel">
-    <h2 [id]="'nombre-' + evento().id"><app-titular-cartel [nombre]="evento().nombre" /></h2>
+    @if (enlace()) {
+      <h2 [id]="'nombre-' + evento().id"><app-titular-cartel [nombre]="evento().nombre" /></h2>
+    } @else {
+      <h1><app-titular-cartel [nombre]="evento().nombre" /></h1>
+    }
   </div>
 
   <div class="datos" [id]="'datos-' + evento().id">
@@ -38,4 +56,4 @@
       <span class="precio">{{ precio() }} <small>MXN</small></span>
     </span>
   </div>
-</a>
+</ng-template>

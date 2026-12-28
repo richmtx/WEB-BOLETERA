@@ -1,0 +1,92 @@
+<app-enlace-cartelera />
+
+@if (orden(); as datos) {
+  <div class="orden">
+    <section class="bloque" [attr.data-tono]="tono()" aria-labelledby="titulo-orden">
+      <h1 #encabezado id="titulo-orden" tabindex="-1">{{ titulo() }}</h1>
+
+      @switch (vista()) {
+        @case ('pendiente') {
+          @if (pago() === 'cancelado') {
+            <p class="etiqueta">No se hizo ningún cobro. Tu apartado sigue en pie.</p>
+          }
+          @if (datos.expiraEn) {
+            <app-contador-orden [restante]="restante()" />
+            <p>{{ textoTiempo() }}</p>
+          } @else {
+            <p>Esta orden no tiene hora límite. Págala cuando estés listo.</p>
+          }
+          <button class="accion" type="button" [attr.aria-disabled]="pagando()" (click)="pagar()">
+            {{ pagando() ? 'Abriendo Stripe…' : 'Pagar ' + total() }}
+          </button>
+          @if (avisoPago()) {
+            <p class="etiqueta" role="alert">{{ avisoPago() }}</p>
+          }
+        }
+        @case ('confirmando') {
+          <app-esperando />
+          <p>Stripe ya te mandó de regreso. Esperamos a que nos confirme el pago; suele tardar unos segundos.</p>
+        }
+        @case ('sin-confirmar') {
+          <p>
+            Todavía no nos llega la confirmación. Eso no significa que haya fallado: a veces tarda unos
+            minutos. No vuelvas a pagar. Si el pago pasó, tus boletos llegarán por correo.
+          </p>
+          <button class="accion" type="button" (click)="revisarOtraVez()">Revisar otra vez</button>
+        }
+        @case ('venciendo') {
+          <app-esperando />
+          <p>Ya no se puede pagar esta orden. Estamos revisando cómo quedó.</p>
+        }
+        @case ('sin-cierre') {
+          <p>El tiempo para pagar terminó, pero la boletera todavía no cierra la orden.</p>
+          <button class="accion" type="button" (click)="revisarOtraVez()">Revisar otra vez</button>
+        }
+        @case ('cancelada') {
+          <p>No se pagó a tiempo y los boletos volvieron a la venta. Si aún quedan, puedes apartar otros.</p>
+          <a class="accion" [routerLink]="['/eventos', datos.eventoId]">Volver al evento</a>
+        }
+        @case ('pagada') {
+          <p>¡Nos vemos ahí! Tus boletos llegarán al correo que escribiste al apartarlos.</p>
+          <a class="accion" routerLink="/">Ver la cartelera</a>
+        }
+      }
+    </section>
+
+    <app-resumen-orden
+      [orden]="datos"
+      [evento]="evento()"
+      [sinEvento]="sinEvento()"
+      [vista]="vista()"
+    />
+  </div>
+} @else {
+  @switch (carga()) {
+    @case ('no-existe') {
+      <app-aviso titulo="Esa orden no existe" texto="No encontramos ninguna orden con ese enlace." />
+    }
+    @case ('invalida') {
+      <app-aviso
+        titulo="Enlace incompleto"
+        texto="El enlace de la orden está mal escrito o le falta una parte. Cópialo completo y vuelve a abrirlo."
+      />
+    }
+    @case ('error') {
+      <app-aviso
+        role="alert"
+        titulo="No pudimos ver tu orden"
+        texto="La boletera no responde. Tu orden no se pierde: revisa tu conexión y vuelve a intentarlo."
+      >
+        <button class="boton" type="button" (click)="reintentar()">Reintentar</button>
+      </app-aviso>
+    }
+    @default {
+      <div class="orden" role="status">
+        <span class="solo-lectores">Cargando tu orden…</span>
+        <div class="hueco" aria-hidden="true"></div>
+        <div class="hueco" aria-hidden="true"></div>
+      </div>
+    }
+  }
+}
+<p class="solo-lectores" role="status">{{ anuncio() }}</p>

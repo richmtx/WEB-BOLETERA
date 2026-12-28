@@ -1,0 +1,116 @@
+:host {
+  display: grid;
+  gap: var(--espacio-8);
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-16);
+}
+
+.tablero {
+  display: grid;
+  gap: var(--espacio-12);
+  align-items: start;
+}
+
+.cartel {
+  width: min(100%, 30rem);
+  height: auto;
+  justify-self: center;
+}
+
+.lado {
+  display: grid;
+  gap: var(--espacio-12);
+  min-width: 0;
+}
+
+/* Bloque de tinta con la orilla de arriba cortada a tijera */
+.taquilla {
+  --color-foco: var(--letra);
+
+  display: grid;
+  gap: var(--espacio-6);
+  min-width: 0;
+  padding: var(--espacio-12) clamp(1rem, 4vw, 2.5rem) var(--espacio-8);
+  color: var(--letra);
+  background: var(--panel);
+  clip-path: polygon(0 1.4rem, 31% 0, 33% 1.1rem, 74% 0.3rem, 76% 1.2rem, 100% 0.5rem, 100% 100%, 0 100%);
+
+  h2 {
+    font: 400 clamp(3rem, 1.5rem + 5vw, 5.5rem) / 0.95 var(--letra-cartel);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+}
+
+.mostrador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4) var(--espacio-8);
+}
+
+.eleccion {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--espacio-4);
+}
+
+app-pila-boletos {
+  flex: 1 1 15rem;
+  max-width: 24rem;
+}
+
+.nota {
+  max-width: 60ch;
+}
+
+.aviso {
+  justify-self: start;
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--panel);
+  background: var(--letra);
+  font-weight: 650;
+
+  &:empty {
+    display: contents;
+  }
+}
+
+.hueco-cartel,
+.hueco-taquilla {
+  background: color-mix(in srgb, var(--color-pared), var(--tinta-negro) 14%);
+  animation: latido 900ms ease-in-out infinite alternate;
+}
+
+.hueco-cartel {
+  width: min(100%, 30rem);
+  aspect-ratio: 100 / 158;
+  justify-self: center;
+  border: 0.8rem solid var(--tinta-papel);
+}
+
+.hueco-taquilla {
+  height: 30rem;
+}
+
+@keyframes latido {
+  from {
+    opacity: 0.55;
+  }
+}
+
+@media (min-width: 62rem) {
+  .tablero {
+    grid-template-columns: minmax(20rem, 5fr) 7fr;
+    gap: clamp(2.5rem, 5vw, 6rem);
+  }
+
+  .cartel {
+    position: sticky;
+    top: var(--espacio-6);
+    width: min(100%, 30rem, 60dvh);
+    min-width: 20rem;
+  }
+}

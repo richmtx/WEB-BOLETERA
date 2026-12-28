@@ -45,7 +45,9 @@
             [class.ancho-4]="anchos()[4][i]"
             [style.--orden]="i"
           >
-            <div class="pegado"><app-cartel [evento]="evento" /></div>
+            <div class="pegado" [class.en-su-lugar]="evento.id === regreso">
+              <app-cartel [evento]="evento" [viaja]="evento.id === viaje.id()" />
+            </div>
           </li>
         }
       </ul>

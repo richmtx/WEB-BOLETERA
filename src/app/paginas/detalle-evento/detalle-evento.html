@@ -1,0 +1,89 @@
+<app-enlace-cartelera />
+
+@if (evento(); as datos) {
+  <div
+    class="tablero"
+    [style.--panel]="'var(--tinta-' + panel() + ')'"
+    [style.--letra]="'var(--tinta-' + letra() + ')'"
+  >
+    <app-cartel class="cartel" [evento]="datos" [enlace]="false" [viaja]="true" />
+
+    <div class="lado">
+      <app-ficha-evento [evento]="datos" />
+      @if (sinConexion()) {
+        <p class="nota" role="status">
+          Perdimos contacto con la boletera. Los disponibles pueden haber cambiado; seguimos intentando.
+        </p>
+      }
+
+      <section class="taquilla" aria-labelledby="titulo-taquilla">
+        @switch (venta()) {
+          @case ('pasado') {
+            <h2 id="titulo-taquilla">Este evento ya pasó</h2>
+            <p>Ya no hay boletos a la venta. En la cartelera están los que vienen.</p>
+          }
+          @case ('agotado') {
+            <h2 id="titulo-taquilla">No quedan boletos</h2>
+            <p>Si alguien deja vencer su apartado, sus boletos aparecerán aquí sin que recargues.</p>
+          }
+          @default {
+            <div class="mostrador">
+              <div class="eleccion">
+                <h2 id="titulo-taquilla">Aparta tus boletos</h2>
+                <app-selector-cantidad
+                  [cantidad]="cantidad()"
+                  [limite]="limite()"
+                  [bloqueado]="fase() !== 'libre'"
+                  (cambia)="cambiarCantidad($event)"
+                />
+                <p>{{ textoLimite() }}</p>
+              </div>
+              <app-pila-boletos
+                [evento]="datos"
+                [cantidad]="cantidad()"
+                [sello]="fase() === 'apartado' ? 'Apartado' : ''"
+              />
+            </div>
+            <app-formulario-compra
+              [formulario]="formulario"
+              [errores]="errores()"
+              [fase]="fase()"
+              [total]="total()"
+              (enviar)="apartar()"
+            />
+          }
+        }
+        <!-- Siempre presente, para que los lectores de pantalla anuncien sus cambios -->
+        <p class="aviso" role="status">{{ aviso() }}</p>
+        @if (venta() === 'abierta') {
+          <p class="nota">Te los guardamos unos minutos mientras pagas con tarjeta en Stripe.</p>
+        }
+      </section>
+    </div>
+  </div>
+} @else {
+  @switch (carga()) {
+    @case ('no-existe') {
+      <app-aviso
+        titulo="Ese evento no existe"
+        texto="Puede que lo hayan quitado o que el enlace esté mal escrito."
+      />
+    }
+    @case ('error') {
+      <app-aviso
+        role="alert"
+        titulo="La taquilla no responde"
+        texto="No pudimos traer el evento. Revisa tu conexión y vuelve a intentarlo."
+      >
+        <button class="boton" type="button" (click)="reintentar()">Reintentar</button>
+      </app-aviso>
+    }
+    @default {
+      <div class="tablero silueta" role="status">
+        <span class="solo-lectores">Cargando el evento…</span>
+        <div class="hueco-cartel" aria-hidden="true"></div>
+        <div class="hueco-taquilla" aria-hidden="true"></div>
+      </div>
+    }
+  }
+}

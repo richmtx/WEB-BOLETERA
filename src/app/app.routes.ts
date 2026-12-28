@@ -14,6 +14,11 @@ export const routes: Routes = [
       import('./paginas/detalle-evento/detalle-evento').then((m) => m.DetalleEvento),
   },
   {
+    path: 'ordenes/:id',
+    title: 'Tu orden | Boletera',
+    loadComponent: () => import('./paginas/orden/pagina-orden').then((m) => m.PaginaOrden),
+  },
+  {
     path: '**',
     title: 'Página no encontrada | Boletera',
     loadComponent: () =>

@@ -73,6 +73,10 @@ li {
   animation: pegar var(--tiempo-pegado) calc(min(var(--orden), 10) * var(--tiempo-escalon)) var(--curva-golpe) backwards;
 }
 
+.en-su-lugar {
+  animation: none;
+}
+
 .arrancado {
   position: absolute;
   top: var(--y);

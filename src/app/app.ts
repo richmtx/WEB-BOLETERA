@@ -2,6 +2,7 @@ import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise } from 'rxjs';
+import { ViajeCartel } from './compartidos/viaje-cartel';
 
 @Component({
   imports: [RouterOutlet],
@@ -13,6 +14,7 @@ export class App {
   private readonly contenido = viewChild.required<ElementRef<HTMLElement>>('contenido');
 
   constructor() {
+    inject(ViajeCartel); // Debe escuchar al router desde la primera navegación.
     // Al cambiar de página (no de filtros), el foco pasa al contenido nuevo.
     inject(Router)
       .events.pipe(

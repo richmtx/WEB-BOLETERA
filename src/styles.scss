@@ -42,6 +42,9 @@
   --tiempo-reacomodo: 420ms;
   --tiempo-pegado: 460ms;
   --tiempo-escalon: 55ms;
+  --tiempo-viaje: 480ms;
+  --tiempo-caida: 380ms;
+  --tiempo-estampa: 320ms;
   --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
   --curva-golpe: cubic-bezier(0.3, 1.35, 0.5, 1);
 }
@@ -114,7 +117,38 @@ ul {
   }
 }
 
+/* Cambio de página: el cartel y la pila viajan (los mueve ViajeCartel) y lo demás se funde */
+::view-transition-group(cartel),
+::view-transition-group(pila) {
+  animation: none;
+}
+
+::view-transition-old(cartel),
+::view-transition-new(cartel),
+::view-transition-old(pila),
+::view-transition-new(pila) {
+  width: 100%;
+  height: 100%;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 260ms;
+}
+
+/* Al filtrar no se captura nada: la cartelera se reacomoda sola */
+:root.sin-viaje,
+:root.sin-viaje * {
+  view-transition-name: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

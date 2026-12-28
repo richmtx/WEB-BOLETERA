@@ -25,6 +25,8 @@ export interface FechaCartel {
   mes: string;
   anio: string;
   hora: string;
+  /** "domingo, 17 de enero de 2027" */
+  larga: string;
   /** Texto corrido para lectores de pantalla */
   completa: string;
 }
@@ -35,13 +37,15 @@ export function formatearFecha(iso: string): FechaCartel {
   for (const { type, value } of piezas.formatToParts(fecha)) {
     pieza[type] = value.replace('.', '');
   }
-  const hora = `${pieza.hour}:${pieza.minute} h`;
+  const hora = `${pieza.hour}:${pieza.minute}\u00a0h`;
+  const larga = completa.format(fecha);
   return {
     diaSemana: pieza.weekday ?? '',
     dia: pieza.day ?? '',
     mes: pieza.month ?? '',
     anio: pieza.year ?? '',
     hora,
-    completa: `${completa.format(fecha)}, ${hora}`,
+    larga,
+    completa: `${larga}, ${hora}`,
   };
 }

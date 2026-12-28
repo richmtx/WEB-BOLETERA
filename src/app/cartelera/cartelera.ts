@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, input, linkedSignal } from '@a
 import { Router } from '@angular/router';
 import { Cartel } from '../cartel/cartel';
 import { Aviso } from '../compartidos/aviso';
+import { ViajeCartel } from '../compartidos/viaje-cartel';
 import { ServicioEventos } from '../servicios/servicio-eventos';
 import { filtrarEventos, listarCiudades } from '../utilidades/filtros';
 import { elegirAnchos } from './acomodo';
@@ -21,6 +22,9 @@ const PAUSA_AL_ESCRIBIR = 180;
 export class Cartelera {
   protected readonly servicio = inject(ServicioEventos);
   private readonly router = inject(Router);
+  protected readonly viaje = inject(ViajeCartel);
+  /** El cartel que vuelve de su página ya llega volando: no se pega otra vez */
+  protected readonly regreso = this.viaje.id();
   private espera: ReturnType<typeof setTimeout> | undefined;
 
   /** Parámetros de la URL: /?q=luna&ciudad=Puebla */
