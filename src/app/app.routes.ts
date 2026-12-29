@@ -19,6 +19,12 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/orden/pagina-orden').then((m) => m.PaginaOrden),
   },
   {
+    path: 'ordenes/:id/detras-de-camaras',
+    title: 'Detrás de cámaras | Boletera',
+    loadComponent: () =>
+      import('./paginas/detras-de-camaras/detras-de-camaras').then((m) => m.DetrasDeCamaras),
+  },
+  {
     path: '**',
     title: 'Página no encontrada | Boletera',
     loadComponent: () =>

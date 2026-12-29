@@ -6,8 +6,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--espacio-2);
-  height: 100svh;
-  min-height: 35rem;
+  height: calc(100svh - var(--bajo-escenario, 0px));
+  min-height: calc(35rem - var(--bajo-escenario, 0px));
   padding: var(--espacio-2) var(--espacio-4) var(--espacio-3);
   overflow: hidden;
   color: var(--tinta-papel);
@@ -123,9 +123,3 @@ app-taquilla {
   }
 }
 
-/* Con altura de sobra se asoma el recibo, para que se sepa que hay algo abajo */
-@media (min-height: 48rem) {
-  :host {
-    height: calc(100svh - 1.25rem);
-  }
-}

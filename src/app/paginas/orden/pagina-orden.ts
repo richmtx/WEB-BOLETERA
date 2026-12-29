@@ -14,11 +14,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { fromEvent, Subscription } from 'rxjs';
 import { Aviso } from '../../compartidos/aviso';
 import { EnlaceCartelera } from '../../compartidos/enlace-cartelera';
+import { pedirNoindex } from '../../compartidos/noindex';
 import { Evento } from '../../modelos/evento';
 import { Orden } from '../../modelos/orden';
 import { Redireccion } from '../../servicios/redireccion';
@@ -29,11 +29,13 @@ import { clasificarError, leerMensajes } from '../../utilidades/errores-api';
 import { formatearPrecio } from '../../utilidades/precio';
 import { sondearHasta } from '../../utilidades/sondeo';
 import { esUrlDeStripe } from '../../utilidades/url-pago';
+import { AccesoCamaras } from './acceso-camaras';
 import { CargaBoletos } from './boletos/carga-boletos';
 import { EscenarioBoletos } from './boletos/escenario-boletos';
 import { ContadorOrden } from './contador-orden';
 import { Esperando } from './esperando';
 import { deducirVista, PLAZOS, TITULOS } from './estado-orden';
+import { InterruptorFalla } from './interruptor-falla';
 import { ResumenOrden } from './resumen-orden';
 
 const CADA_CUANTO = 2000;
@@ -42,7 +44,17 @@ type Carga = 'cargando' | 'listo' | 'no-existe' | 'invalida' | 'error';
 
 @Component({
   selector: 'app-pagina-orden',
-  imports: [Aviso, ContadorOrden, EnlaceCartelera, EscenarioBoletos, Esperando, ResumenOrden, RouterLink],
+  imports: [
+    AccesoCamaras,
+    Aviso,
+    ContadorOrden,
+    EnlaceCartelera,
+    EscenarioBoletos,
+    Esperando,
+    InterruptorFalla,
+    ResumenOrden,
+    RouterLink,
+  ],
   providers: [CargaBoletos],
   host: { '[class.con-escenario]': 'hayBoletos()' },
   styleUrl: './pagina-orden.scss',
@@ -141,7 +153,7 @@ export class PaginaOrden {
   );
 
   constructor() {
-    this.pedirNoindex();
+    pedirNoindex();
 
     effect((alLimpiar) => {
       const id = this.id();
@@ -219,6 +231,15 @@ export class PaginaOrden {
     this.reintento = this.entrega.pedir(this.id());
     // El botón desaparece mientras se intenta: el foco pasa al título.
     this.encabezado()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  protected anotarFallas(fallasCorreoSimuladas: number): void {
+    this.orden.update((orden) => orden && { ...orden, fallasCorreoSimuladas });
+  }
+
+  /** La API avisó que la orden ya no está pendiente. */
+  protected revisarOrden(): void {
+    this.consultar(this.id());
   }
 
   protected reintentar(): void {
@@ -361,12 +382,5 @@ export class PaginaOrden {
         this.pagando.set(false);
         revisar();
       });
-  }
-
-  /** La orden es privada: que los buscadores no la guarden. */
-  private pedirNoindex(): void {
-    const meta = inject(Meta);
-    meta.updateTag({ name: 'robots', content: 'noindex' });
-    this.destruir.onDestroy(() => meta.removeTag('name="robots"'));
   }
 }

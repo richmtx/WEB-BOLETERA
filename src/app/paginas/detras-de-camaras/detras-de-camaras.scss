@@ -1,0 +1,286 @@
+:host {
+  display: block;
+}
+
+.cartel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--tinta-negro);
+  background: var(--tinta-amarillo);
+
+  /* El desgaste de la impresión, tenue para no ensuciar la letra */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/texturas/desgaste.svg');
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
+  > :not(.tablero) {
+    position: relative;
+  }
+}
+
+header {
+  order: -2;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--margen-pagina) var(--espacio-2);
+}
+
+.titulo {
+  display: grid;
+  grid-area: 2 / 1 / auto / -1;
+  gap: var(--espacio-2);
+}
+
+h1 {
+  font: 400 clamp(3.25rem, 2rem + 5vw, 5rem) / 0.9 var(--letra-cartel);
+  text-transform: uppercase;
+}
+
+.titulo p {
+  max-width: 46rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--espacio-2);
+  min-height: 2.75rem;
+  color: inherit;
+  text-underline-offset: 0.25em;
+
+  svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+  }
+}
+
+.senal {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  &[data-conexion='en-vivo'] i {
+    border-color: var(--tinta-bermellon);
+    background: var(--tinta-bermellon);
+    animation: latir 700ms ease-in-out infinite alternate;
+  }
+}
+
+.repeticion {
+  color: var(--tinta-papel);
+  background: var(--tinta-azul);
+  font: 400 2rem / 1 var(--letra-cartel);
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+app-mapa-metro {
+  min-width: 0;
+  margin-inline: var(--margen-pagina);
+}
+
+.aclaracion {
+  /* En vertical se lee antes de empezar el recorrido */
+  order: -1;
+  padding: 0 var(--margen-pagina) var(--espacio-3);
+  line-height: 1.35;
+}
+
+/* ——— Tablero ——— */
+
+.tablero {
+  --color-foco: var(--tinta-amarillo);
+
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: grid;
+  gap: var(--espacio-3);
+  max-height: 72svh;
+  padding: var(--espacio-4) var(--margen-pagina);
+  overflow-y: auto;
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+}
+
+.ahora {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--espacio-2);
+
+  h2 {
+    font: 400 clamp(2rem, 1.4rem + 2vw, 3.25rem) / 0.95 var(--letra-cartel);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 52ch;
+    line-height: 1.4;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+
+  &:empty {
+    display: none;
+  }
+
+  .boton {
+    min-height: 2.75rem;
+    color: var(--tinta-negro);
+    background: var(--tinta-papel);
+  }
+
+  .claro {
+    background: var(--tinta-amarillo);
+  }
+}
+
+.aviso {
+  padding: var(--espacio-12) var(--margen-pagina);
+}
+
+.cargando {
+  font: 400 var(--texto-grande) / 1 var(--letra-cartel);
+  text-transform: uppercase;
+  animation: asomar 200ms 350ms backwards;
+}
+
+/* Con la pestaña oculta no se mueve nada */
+:host(.en-pausa) ::ng-deep * {
+  animation-play-state: paused !important;
+}
+
+/* En el celular la cuenta manda: lo demás ya lo dijo el título */
+@media (max-width: 43.99rem) {
+  /* El resumen final ocupa mucho: va debajo del mapa, sin taparlo. */
+  .tablero:not(.en-falla):has(app-averia-correo):not(:has(app-ficha-estacion)) {
+    position: relative;
+  }
+
+  .tablero:has(app-ficha-estacion) app-averia-correo {
+    display: none;
+  }
+
+  /* El encabezado se pierde al bajar, pero siempre debe saberse que es una repetición */
+  .repeticion {
+    position: fixed;
+    z-index: 3;
+    top: var(--espacio-3);
+    right: var(--margen-pagina);
+    font-size: 1.5rem;
+  }
+
+  .en-falla .ahora p {
+    display: none;
+  }
+}
+
+@media (min-width: 44rem) {
+  app-mapa-metro {
+    aspect-ratio: 1200 / 440;
+  }
+
+  .aclaracion {
+    order: 0;
+    padding-block: var(--espacio-1) var(--espacio-2);
+    text-align: center;
+  }
+
+  .tablero {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--espacio-8);
+  }
+}
+
+/* Todo el cartel en una pantalla */
+@media (min-width: 62rem) {
+  app-mapa-metro {
+    aspect-ratio: auto;
+  }
+
+  .cartel {
+    grid-template-rows: auto minmax(20rem, 1fr) auto auto;
+    height: 100svh;
+    min-height: 39rem;
+  }
+
+  header {
+    grid-template-columns: 1fr auto auto;
+    gap: var(--espacio-6);
+    padding-block: var(--espacio-3) var(--espacio-1);
+  }
+
+  .titulo {
+    grid-area: auto;
+    order: -1;
+  }
+
+  .volver {
+    order: 1;
+  }
+
+  /* Del mismo ancho siempre: el título no se recorre cuando cambia */
+  .senal {
+    justify-content: center;
+    min-width: 13.75rem;
+  }
+
+  .tablero {
+    min-height: 11.5rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .titulo {
+    grid-template-columns: auto minmax(0, 34rem);
+    align-items: center;
+    gap: var(--espacio-8);
+  }
+}
+
+@keyframes latir {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes asomar {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,183 @@
+/* --u es una unidad del mapa; la pone MapaMetro */
+:host {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -50%);
+}
+
+button {
+  position: relative;
+  display: block;
+  width: calc(var(--radio) * 2 * var(--u));
+  height: calc(var(--radio) * 2 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline-offset: 6px;
+  }
+}
+
+.disco,
+.tinta,
+app-pictograma {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.disco {
+  background: var(--tinta-papel);
+  box-shadow: 0 0 0 calc(5 * var(--u)) var(--tinta-negro);
+  transition: transform var(--tiempo-toque) var(--curva-salida);
+}
+
+/* La tinta entra corrida del registro, como en una pasada de serigrafía */
+.tinta {
+  background: var(--tinta);
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.palomita {
+  position: absolute;
+  right: -12%;
+  bottom: -12%;
+  width: 36%;
+  padding: 5%;
+  border-radius: 50%;
+  background: var(--tinta-negro);
+  fill: none;
+  stroke: var(--tinta-papel);
+  stroke-width: 4;
+  animation: aparecer 200ms var(--demora) backwards;
+}
+
+
+:host([data-estado='lista']) .tinta {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--tiempo-estampa) var(--demora) var(--curva-golpe),
+    opacity 120ms var(--demora);
+}
+
+:host([data-estado='pendiente']) app-pictograma,
+:host([data-estado='cerrada']) app-pictograma {
+  opacity: 0.5;
+}
+
+/* Del lado contrario al riel, para no encimarse con los tiempos */
+:host(.arriba) .palomita {
+  top: -12%;
+  bottom: auto;
+}
+
+/* En curso: cuando se acerca el boleto, la tinta late mientras se espera */
+:host([data-estado='activa']) .tinta {
+  opacity: 0.6;
+  transform: scale(0.8);
+  animation: latir 900ms var(--demora) ease-in-out infinite alternate backwards;
+}
+
+:host([data-estado='averiada']) .tinta,
+:host([data-estado='detenida']) .tinta {
+  --tinta: var(--tinta-bermellon);
+
+  opacity: 1;
+  transform: none;
+}
+
+/* ——— Letrero ——— */
+
+.letrero {
+  position: absolute;
+  top: calc(100% + 16 * var(--u));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: calc(4 * var(--u));
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+:host(.arriba) .letrero {
+  top: auto;
+  bottom: calc(100% + 14 * var(--u));
+}
+
+.nombre {
+  font: 400 calc(41 * var(--u)) / 0.9 var(--letra-cartel);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tecnologia {
+  font-size: max(0.8125rem, calc(16 * var(--u)));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.estado {
+  font-size: max(0.8125rem, calc(16 * var(--u)));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+:host([data-estado='averiada']) .estado,
+:host([data-estado='detenida']) .estado {
+  padding: 0.2em 0.5em;
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  button:hover .disco {
+    transform: scale(1.06);
+  }
+}
+
+button[aria-expanded='true'] .nombre {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.12em;
+}
+
+/* En vertical el letrero va a la derecha, todos en la misma columna */
+:host(.vertical) .letrero {
+  top: 50%;
+  left: calc(100% + var(--al-letrero) * var(--u));
+  justify-items: start;
+  gap: 0.15rem;
+  transform: translateY(-50%);
+}
+
+:host(.vertical) .nombre {
+  font-size: 1.9rem;
+}
+
+@keyframes latir {
+  from {
+    opacity: 0.12;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}

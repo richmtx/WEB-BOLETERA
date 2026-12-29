@@ -11,6 +11,8 @@ export interface Orden {
   estado: EstadoOrden;
   /** Hora límite para pagar. Las órdenes antiguas no tienen. */
   expiraEn: string | null;
+  /** Cuántos intentos del correo fallarán a propósito, para la demostración */
+  fallasCorreoSimuladas: number;
   creadoEn: string;
   actualizadoEn: string;
 }

@@ -11,6 +11,7 @@ export function crearOrden(cambios: Partial<Orden> = {}): Orden {
     totalCentavos: 130000,
     estado: 'pendiente',
     expiraEn: new Date(Date.now() + 15 * 60_000).toISOString(),
+    fallasCorreoSimuladas: 0,
     creadoEn: '2026-12-28T00:00:00.000Z',
     actualizadoEn: '2026-12-28T00:00:00.000Z',
     ...cambios,

@@ -1,0 +1,94 @@
+@if (orden(); as datos) {
+  <div class="cartel">
+    <header>
+      <a class="volver" [routerLink]="['/ordenes', datos.id]">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4L3 12L11 20M3 12H21" /></svg>
+        Ver la orden
+      </a>
+      <div class="titulo">
+        <h1>Detrás de cámaras</h1>
+        <p>
+          Así viaja una compra por el sistema: webhooks, colas y reintentos de verdad.
+          @if (evento(); as evento) {
+            <span>Esta es de {{ boletos() }} para {{ evento.nombre }}.</span>
+          }
+        </p>
+      </div>
+      @if (funcion.repitiendo()) {
+        <p class="senal repeticion">Repetición</p>
+      } @else if (!canal.sinPasos()) {
+        <p class="senal" [attr.data-conexion]="canal.conexion()"><i aria-hidden="true"></i>{{ conexion() }}</p>
+      }
+    </header>
+
+    <app-mapa-metro
+      [recorrido]="recorrido()"
+      [acostado]="acostado()"
+      [tinta]="tinta()"
+      [cantidad]="cantidad()"
+      [duracion]="viaje()"
+      [abierta]="abierta()"
+      (elegir)="alternarFicha($event)"
+    />
+
+    <p class="aclaracion">La animación va más lenta para que se entienda. <strong>Los tiempos anotados son los reales.</strong></p>
+
+    <section id="tablero-camaras" class="tablero" [class.en-falla]="recorrido().averia && !recorrido().fin" aria-label="Qué está pasando">
+      @if (abierta(); as clave) {
+        <app-ficha-estacion role="status" [clave]="clave" (cerrar)="cerrarFicha()" />
+      } @else {
+        <div class="ahora">
+          <h2>{{ titular().titulo }}</h2>
+          <p>{{ titular().texto }}</p>
+          <div class="acciones">
+            @if (faltaPagar()) {
+              <a class="boton claro" [routerLink]="['/ordenes', datos.id]">Ir a pagar</a>
+            }
+            @if (funcion.puedeRepetir() || funcion.repitiendo()) {
+              <button class="boton" type="button" (click)="alternarRepeticion()">
+                {{ funcion.repitiendo() ? 'Terminar repetición' : 'Repetir el viaje' }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+      @if (recorrido().averia; as averia) {
+        <app-averia-correo [averia]="averia" [restante]="funcion.restante()" [fin]="recorrido().fin" />
+      }
+    </section>
+  </div>
+  @if (canal.pasos().length) {
+    <app-registro-tecnico [pasos]="canal.pasos()" />
+  }
+} @else {
+  <div class="aviso">
+    @switch (carga()) {
+      @case ('no-existe') {
+        <app-aviso titulo="Esa orden no existe" texto="No encontramos ninguna orden con ese enlace.">
+          <a class="boton" routerLink="/">Ver la cartelera</a>
+        </app-aviso>
+      }
+      @case ('invalida') {
+        <app-aviso
+          titulo="Enlace incompleto"
+          texto="El enlace de la orden está mal escrito o le falta una parte. Cópialo completo y vuelve a abrirlo."
+        >
+          <a class="boton" routerLink="/">Ver la cartelera</a>
+        </app-aviso>
+      }
+      @case ('error') {
+        <app-aviso
+          role="alert"
+          titulo="No hay señal"
+          texto="La boletera no responde, así que no podemos mostrar el recorrido. La compra no se pierde."
+        >
+          <button class="boton" type="button" (click)="reintentar()">Reintentar</button>
+        </app-aviso>
+      }
+      @default {
+        <p class="cargando" role="status">Buscando el recorrido…</p>
+      }
+    }
+  </div>
+}
+<p class="solo-lectores" role="status">{{ anuncio() }}</p>

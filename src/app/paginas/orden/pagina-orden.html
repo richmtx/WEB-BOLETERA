@@ -12,6 +12,7 @@
     <app-enlace-cartelera [corto]="true" />
     <h1 #encabezado class="titulo-escenario" tabindex="-1">{{ titulo() }}</h1>
   </app-escenario-boletos>
+  <app-acceso-camaras [ordenId]="datos.id" />
   <app-resumen-orden
     [compacto]="true"
     [orden]="datos"
@@ -41,6 +42,10 @@
           @if (avisoPago()) {
             <p class="etiqueta" role="alert">{{ avisoPago() }}</p>
           }
+          <div class="camaras">
+            <a [routerLink]="['/ordenes', datos.id, 'detras-de-camaras']">Detrás de cámaras: mira en vivo cómo viaja tu compra</a>
+            <app-interruptor-falla [orden]="datos" (cambio)="anotarFallas($event)" (caduco)="revisarOrden()" />
+          </div>
         }
         @case ('confirmando') {
           <app-esperando />

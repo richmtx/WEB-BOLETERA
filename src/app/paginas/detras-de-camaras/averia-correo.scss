@@ -1,0 +1,119 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3) var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  color: var(--tinta-negro);
+  background: var(--tinta-bermellon);
+}
+
+:host([data-fin='entregado']) {
+  background: var(--tinta-papel);
+}
+
+.cuenta {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.rotulo {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+b {
+  font: 400 clamp(4.5rem, 3rem + 5vw, 8rem) / 0.78 var(--letra-cartel);
+  font-variant-numeric: tabular-nums;
+}
+
+.palabra {
+  font-size: clamp(3rem, 2rem + 2.5vw, 4.25rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.parte {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+p {
+  line-height: 1.35;
+}
+
+.usados strong {
+  font: 400 2rem / 1 var(--letra-cartel);
+  text-transform: uppercase;
+}
+
+.perforaciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+/* Cada intento es un lugar del boleto; el que falla queda perforado */
+i {
+  position: relative;
+  width: var(--hoyo, 1rem);
+  height: var(--hoyo, 1rem);
+  border: 3px solid var(--tinta-negro);
+  border-radius: 50%;
+}
+
+.usada {
+  background: var(--tinta-negro);
+
+  &:last-of-type,
+  &:not(:has(+ .usada)) {
+    animation: perforar var(--tiempo-estampa) var(--curva-golpe) backwards;
+  }
+}
+
+.buena {
+  background: var(--tinta-turquesa);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 12% 30% 26%;
+    border: solid var(--tinta-negro);
+    border-width: 0 3px 3px 0;
+    transform: rotate(42deg);
+  }
+}
+
+.origen {
+  font-weight: 700;
+}
+
+code {
+  margin-left: var(--espacio-2);
+  padding: 0.1rem 0.4rem;
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font: 600 0.875rem / 1.5 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 44rem) {
+  :host {
+    --hoyo: 1.45rem;
+
+    gap: var(--espacio-3) var(--espacio-8);
+    padding: var(--espacio-4) var(--espacio-6);
+  }
+
+  .perforaciones {
+    gap: 0.45rem;
+  }
+}
+
+@keyframes perforar {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
