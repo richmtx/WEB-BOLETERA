@@ -14,20 +14,27 @@ import { VistaOrden } from './estado-orden';
 @Component({
   selector: 'app-resumen-orden',
   imports: [Ilustracion, PilaBoletos, TitularCartel],
+  host: { '[class.compacto]': 'compacto()' },
   styleUrl: './resumen-orden.scss',
   template: `
     @if (evento(); as datos) {
-      <div class="escena">
-        <app-ilustracion [dibujo]="diseno()!" />
-        <app-pila-boletos
-          [evento]="datos"
-          [cantidad]="orden().cantidad"
-          [sello]="sello()"
-          [quieta]="true"
-          [selloQuieto]="vista() === 'pendiente'"
-        />
-      </div>
-      <h2><app-titular-cartel [nombre]="datos.nombre" /></h2>
+      @if (!compacto()) {
+        <div class="escena">
+          <app-ilustracion [dibujo]="diseno()!" />
+          <app-pila-boletos
+            [evento]="datos"
+            [cantidad]="orden().cantidad"
+            [sello]="sello()"
+            [quieta]="true"
+            [selloQuieto]="vista() === 'pendiente'"
+          />
+        </div>
+      }
+      @if (compacto()) {
+        <h2>{{ datos.nombre }}</h2>
+      } @else {
+        <h2><app-titular-cartel [nombre]="datos.nombre" /></h2>
+      }
       <p class="cuando">
         {{ fecha() }}
         <span>{{ datos.lugar }}</span>
@@ -59,6 +66,8 @@ export class ResumenOrden {
   readonly evento = input.required<Evento | null>();
   readonly sinEvento = input(false);
   readonly vista = input.required<VistaOrden>();
+  /** Bajo el escenario: un recibo de una línea, sin repetir los boletos ni el nombre gigante */
+  readonly compacto = input(false);
 
   protected readonly diseno = computed(() => {
     const evento = this.evento();

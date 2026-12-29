@@ -1,0 +1,131 @@
+/* La sala a oscuras: lo único que brilla es el papel. Todo cabe en una pantalla. */
+:host {
+  --color-foco: var(--tinta-amarillo);
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--espacio-2);
+  height: 100svh;
+  min-height: 35rem;
+  padding: var(--espacio-2) var(--espacio-4) var(--espacio-3);
+  overflow: hidden;
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+}
+
+.luces {
+  position: absolute;
+  inset: 0;
+}
+
+header,
+footer,
+.sala {
+  position: relative;
+}
+
+/* ——— Sala ——— */
+
+.sala {
+  z-index: 1;
+  container-type: size;
+}
+
+.mazo {
+  /* El más grande que deja lugar para que el abanico gire */
+  --ancho-boleto: min(86cqw, 56cqh, 30rem);
+  --alto-boleto: calc(var(--ancho-boleto) * 612 / 360);
+
+  position: absolute;
+  inset: 0;
+
+  &.en-ranura {
+    clip-path: inset(var(--boca) -100vw -100vh);
+  }
+}
+
+:host(.horizontal) .mazo {
+  --ancho-boleto: min(71cqw, 176cqh);
+  --alto-boleto: calc(var(--ancho-boleto) * 0.48);
+}
+
+app-boleto-orden {
+  position: absolute;
+  top: calc(50% - var(--alto-boleto) / 2);
+  left: calc(50% - var(--ancho-boleto) / 2);
+  width: var(--ancho-boleto);
+  height: var(--alto-boleto);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &.al-frente {
+    cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
+/* Mientras cuelga, el dedo jala el papel y no la página */
+:host([data-fase='colgando']) app-boleto-orden.al-frente {
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+/* ——— Taquilla ——— */
+
+app-taquilla {
+  --ancho: min(100% - 1.2rem, 64cqh, 27rem);
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--ancho);
+  height: clamp(5.25rem, 21cqh, 9rem);
+  translate: -50%;
+}
+
+:host(.horizontal) app-taquilla {
+  --ancho: min(66cqw, 166cqh);
+}
+
+/* El papel que se queda en la máquina, unido al boleto por los puentes del troquel */
+.tira {
+  position: absolute;
+  top: var(--boca);
+  left: calc(50% - var(--ancho-boleto) * 0.4);
+  display: flex;
+  justify-content: space-around;
+  width: calc(var(--ancho-boleto) * 0.8);
+  height: 1.1rem;
+  background: linear-gradient(var(--papel) 0 0) top / 100% calc(100% - 5px) no-repeat;
+
+  i {
+    width: 4.6%;
+    height: 6px;
+    margin-top: calc(1.1rem - 6px);
+    background: var(--papel);
+    transform-origin: top;
+  }
+}
+
+/* Teléfono acostado: no cabe todo, pero sí el boleto entero */
+:host(.horizontal) {
+  min-height: 27rem;
+}
+
+@media (min-width: 44rem) {
+  :host {
+    padding: var(--espacio-3) var(--margen-pagina) var(--espacio-4);
+  }
+}
+
+/* Con altura de sobra se asoma el recibo, para que se sepa que hay algo abajo */
+@media (min-height: 48rem) {
+  :host {
+    height: calc(100svh - 1.25rem);
+  }
+}

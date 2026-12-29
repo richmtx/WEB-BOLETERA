@@ -75,9 +75,42 @@ describe('PaginaOrden', () => {
     expect(cancelada.pagina.querySelector('a.accion')!.getAttribute('href')).toBe('/eventos/1');
   });
 
-  it('pagada', async () => {
-    const { titulo } = await abrir({ estado: 'pagada' });
+  it('pagada: pide y muestra los boletos, sin repetir la pila', async () => {
+    const { titulo, pagina, arnes } = await abrir({ estado: 'pagada' });
     expect(titulo()).toBe('Pago confirmado');
+    await vi.waitFor(() =>
+      http.expectOne(`${URL_ORDEN}/boletos`).flush([{ numero: 1, codigo: 'BOL-AAAA-BBBB-CCCC' }]),
+    );
+    await arnes.fixture.whenStable();
+    expect(pagina.querySelectorAll('app-boleto-orden').length).toBe(1);
+    expect(pagina.querySelector('app-pila-boletos')).toBeNull();
+  });
+
+  it('pagada sin boletos: solo confirma el pago', async () => {
+    const { titulo, pagina, arnes } = await abrir({ estado: 'pagada' });
+    await vi.waitFor(() => http.expectOne(`${URL_ORDEN}/boletos`).flush([]));
+    await arnes.fixture.whenStable();
+    expect(titulo()).toBe('Pago confirmado');
+    expect(pagina.querySelector('app-boleto-orden')).toBeNull();
+    expect(pagina.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('si los boletos fallan, el pago sigue confirmado y se puede reintentar', async () => {
+    const { titulo, pagina, arnes } = await abrir({ estado: 'pagada' });
+    await vi.waitFor(() =>
+      http.expectOne(`${URL_ORDEN}/boletos`).flush(null, { status: 500, statusText: 'x' }),
+    );
+    await arnes.fixture.whenStable();
+    expect(titulo()).toBe('Pago confirmado');
+    expect(pagina.querySelector('[role="alert"]')!.textContent).toContain('pago está confirmado');
+    pagina.querySelector<HTMLButtonElement>('button.accion')!.click();
+    await vi.waitFor(() => http.expectOne(`${URL_ORDEN}/boletos`).flush([]));
+  });
+
+  it('pendiente y cancelada no piden boletos', async () => {
+    await abrir({ estado: 'cancelada' });
+    await new Promise((listo) => setTimeout(listo, 20));
+    http.expectNone(`${URL_ORDEN}/boletos`);
   });
 
   it('paga una sola vez y solo sale hacia Stripe', async () => {

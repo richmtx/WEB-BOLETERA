@@ -119,6 +119,36 @@ p {
   animation: latido 900ms ease-in-out infinite alternate;
 }
 
+/* La espera suele durar un parpadeo: solo se ve si se nota */
+.preparando {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.en-espera {
+  animation: asomar 200ms 350ms backwards;
+}
+
+/* Con boletos, el escenario ocupa todo el ancho y el resumen pasa abajo */
+:host(.con-escenario) {
+  gap: 0;
+  max-width: none;
+  padding: 0;
+}
+
+.titulo-escenario {
+  max-width: none;
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@keyframes asomar {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes latido {
   from {
     opacity: 0.55;

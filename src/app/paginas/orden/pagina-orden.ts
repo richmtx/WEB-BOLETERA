@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
@@ -6,6 +7,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   signal,
   untracked,
@@ -27,6 +29,8 @@ import { clasificarError, leerMensajes } from '../../utilidades/errores-api';
 import { formatearPrecio } from '../../utilidades/precio';
 import { sondearHasta } from '../../utilidades/sondeo';
 import { esUrlDeStripe } from '../../utilidades/url-pago';
+import { CargaBoletos } from './boletos/carga-boletos';
+import { EscenarioBoletos } from './boletos/escenario-boletos';
 import { ContadorOrden } from './contador-orden';
 import { Esperando } from './esperando';
 import { deducirVista, PLAZOS, TITULOS } from './estado-orden';
@@ -38,16 +42,20 @@ type Carga = 'cargando' | 'listo' | 'no-existe' | 'invalida' | 'error';
 
 @Component({
   selector: 'app-pagina-orden',
-  imports: [Aviso, ContadorOrden, EnlaceCartelera, Esperando, ResumenOrden, RouterLink],
+  imports: [Aviso, ContadorOrden, EnlaceCartelera, EscenarioBoletos, Esperando, ResumenOrden, RouterLink],
+  providers: [CargaBoletos],
+  host: { '[class.con-escenario]': 'hayBoletos()' },
   styleUrl: './pagina-orden.scss',
   templateUrl: './pagina-orden.html',
 })
 export class PaginaOrden {
   private readonly ordenes = inject(ServicioOrdenes);
   private readonly eventos = inject(ServicioEventos);
+  protected readonly entrega = inject(CargaBoletos);
   private readonly redireccion = inject(Redireccion);
   private readonly destruir = inject(DestroyRef);
   private readonly documento = inject(DOCUMENT);
+  private readonly inyector = inject(Injector);
   private readonly encabezado = viewChild<ElementRef<HTMLElement>>('encabezado');
 
   /** Viene de la ruta /ordenes/:id */
@@ -64,6 +72,8 @@ export class PaginaOrden {
   protected readonly anuncio = signal('');
   private readonly ahora = signal(Date.now());
   private readonly esperaAgotada = signal(false);
+  /** La orden pasó de pendiente a pagada con la página abierta */
+  private readonly seConfirmoAqui = signal(false);
 
   protected readonly vista = computed(() => {
     const orden = this.orden();
@@ -99,6 +109,20 @@ export class PaginaOrden {
         return 'turquesa';
     }
   });
+  /** Boletos y evento listos; sin evento también se muestran, porque el QR es lo que importa */
+  protected readonly hayBoletos = computed(
+    () =>
+      this.vista() === 'pagada' &&
+      this.entrega.estado() === 'listo' &&
+      (!!this.evento() || this.sinEvento()),
+  );
+  protected readonly esperaBoletos = computed(
+    () => !this.hayBoletos() && ['cargando', 'listo'].includes(this.entrega.estado()),
+  );
+  /** Solo así se imprimen: al volver de Stripe o al confirmarse en pantalla */
+  protected readonly pagoReciente = computed(
+    () => this.pago() === 'exitoso' || this.seConfirmoAqui(),
+  );
   protected readonly textoTiempo = computed(() => {
     switch (this.urgencia()) {
       case 'rojo':
@@ -109,6 +133,8 @@ export class PaginaOrden {
         return 'Es lo que tienes para pagar antes de que vuelvan a la venta.';
     }
   });
+
+  private reintento = Subscription.EMPTY;
 
   private readonly relojEncendido = computed(
     () => !!this.orden()?.expiraEn && this.vista() === 'pendiente',
@@ -141,15 +167,23 @@ export class PaginaOrden {
       const id = this.id();
       if (!plazo) return;
       const consulta = sondearHasta(CADA_CUANTO, plazo, () => this.ordenes.obtener(id)).subscribe({
-        next: (orden) => this.orden.set(orden),
+        next: (orden) => this.guardarOrden(orden),
         complete: () => this.esperaAgotada.set(true),
       });
       alLimpiar(() => consulta.unsubscribe());
     });
 
+    effect((alLimpiar) => {
+      const id = this.id();
+      if (this.vista() !== 'pagada') return;
+      const pedido = untracked(() => this.entrega.pedir(id));
+      alLimpiar(() => this.soltarPedido(pedido));
+    });
+
     effect(() => this.anunciar());
     effect(() => {
       this.vista();
+      this.hayBoletos();
       untracked(() => this.cuidarFoco());
     });
 
@@ -180,6 +214,13 @@ export class PaginaOrden {
     this.esperaAgotada.set(false);
   }
 
+  protected pedirBoletos(): void {
+    this.reintento.unsubscribe();
+    this.reintento = this.entrega.pedir(this.id());
+    // El botón desaparece mientras se intenta: el foco pasa al título.
+    this.encabezado()?.nativeElement.focus({ preventScroll: true });
+  }
+
   protected reintentar(): void {
     this.carga.set('cargando');
     this.consultar(this.id());
@@ -187,6 +228,7 @@ export class PaginaOrden {
 
   private empezar(id: string): Subscription {
     this.orden.set(null);
+    this.seConfirmoAqui.set(false);
     this.evento.set(null);
     this.carga.set('cargando');
     this.esperaAgotada.set(false);
@@ -209,9 +251,22 @@ export class PaginaOrden {
       });
   }
 
+  private guardarOrden(orden: Orden): void {
+    const anterior = this.orden();
+    if (anterior && anterior.estado !== 'pagada' && orden.estado === 'pagada') {
+      this.seConfirmoAqui.set(true);
+    }
+    this.orden.set(orden);
+  }
+
+  private soltarPedido(pedido: Subscription): void {
+    pedido.unsubscribe();
+    this.reintento.unsubscribe();
+  }
+
   private recibir(orden: Orden): void {
     this.ahora.set(Date.now());
-    this.orden.set(orden);
+    this.guardarOrden(orden);
     this.carga.set('listo');
     if (this.evento()?.id === orden.eventoId) return;
     this.evento.set(this.eventos.recordar(orden.eventoId));
@@ -279,9 +334,12 @@ export class PaginaOrden {
   private cuidarFoco(): void {
     const encabezado = this.encabezado()?.nativeElement;
     const activo = this.documento.activeElement;
-    if (encabezado && activo !== encabezado && encabezado.parentElement?.contains(activo)) {
-      encabezado.focus({ preventScroll: true });
-    }
+    if (!encabezado?.parentElement?.contains(activo)) return;
+    encabezado.focus({ preventScroll: true });
+    // El escenario trae su propio título: si reemplaza a éste, se lleva el foco.
+    afterNextRender(() => this.encabezado()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.inyector,
+    });
   }
 
   /** Al volver a la pestaña o desde Stripe con "Atrás", la orden pudo cambiar. */

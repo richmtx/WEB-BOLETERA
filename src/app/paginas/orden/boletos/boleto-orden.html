@@ -1,0 +1,71 @@
+<svg class="sombra" data-sombra [attr.viewBox]="'0 0 ' + medidas().ancho + ' ' + medidas().alto" aria-hidden="true">
+  <path [attr.d]="contorno()" />
+</svg>
+<div class="eje" data-eje [attr.inert]="alFrente() ? null : ''">
+  <div class="cara frente" [attr.inert]="cara() === 'frente' ? null : ''">
+    <svg class="papel" [attr.viewBox]="'0 0 ' + medidas().ancho + ' ' + medidas().alto" aria-hidden="true">
+      <path [attr.d]="contorno()" />
+      <path class="troquel" [attr.d]="troquel()" />
+    </svg>
+
+    <div class="impreso" [style.--corte]="recorte()">
+      <app-ilustracion class="arte" [dibujo]="datos().diseno" />
+      <div class="mancha" aria-hidden="true"></div>
+      <div class="barniz" aria-hidden="true"><div data-brillo></div></div>
+      @if (datos().fecha; as fecha) {
+        <p class="fecha">
+          <span class="solo-lectores">{{ fecha.larga }}</span>
+          <span class="dia" aria-hidden="true">
+            {{ fecha.diaSemana }} <b>{{ fecha.dia }}</b> {{ fecha.mes }} {{ fecha.anio }}
+          </span>
+        </p>
+      }
+      <div class="datos">
+        <p class="nombre">
+          <span class="solo-lectores">{{ datos().nombre }}</span>
+          <span aria-hidden="true">
+            @for (linea of nombre().principal; track $index) {
+              <span class="linea" [class.acento]="linea.acento" [style.--t]="linea.tamano">{{ linea.texto }}</span>
+            }
+            @if (nombre().secundario.length) {
+              <span class="gira">
+                @for (linea of nombre().secundario; track $index) {
+                  <span class="linea" [class.acento]="linea.acento" [style.--t]="linea.tamano">{{ linea.texto }}</span>
+                }
+              </span>
+            }
+          </span>
+        </p>
+        <div class="pie">
+          @if (datos().recinto) {
+            <p class="lugar" [class.largo]="lugarLargo()">
+              <strong>{{ datos().recinto }}</strong> {{ datos().ciudad }}
+            </p>
+          }
+          @if (datos().fecha; as fecha) {
+            <p class="hora"><span class="solo-lectores">Hora: </span>{{ fecha.hora }}</p>
+          }
+        </div>
+      </div>
+      <div class="sello" data-sello><app-estampa texto="Pagada" [quieta]="true" /></div>
+    </div>
+
+    <p class="talon"><span>Boleto</span> <b>{{ datos().numero }}</b> <span class="de">de {{ datos().total }}</span></p>
+  </div>
+
+  <div class="cara reverso" [attr.inert]="cara() === 'reverso' ? null : ''">
+    <svg class="papel" [attr.viewBox]="'0 0 ' + medidas().ancho + ' ' + medidas().alto" aria-hidden="true">
+      <path [attr.d]="contorno()" />
+      <path class="troquel" [attr.d]="troquel()" />
+    </svg>
+    <p class="indicacion">Enseña este código en la entrada</p>
+    <div class="qr">
+      <app-codigo-qr [texto]="datos().codigo" [etiqueta]="'Código QR del boleto ' + datos().cual" />
+      <p class="codigo">{{ datos().codigo }}</p>
+    </div>
+    <p class="talon"><span>Boleto</span> <b>{{ datos().numero }}</b> <span class="de">de {{ datos().total }}</span></p>
+  </div>
+</div>
+@if (elegible()) {
+  <button class="elegir" type="button" [attr.aria-label]="'Ver boleto ' + datos().cual" (click)="elegir.emit()"></button>
+}

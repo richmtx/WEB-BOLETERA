@@ -1,0 +1,178 @@
+/* ——— Frente ——— */
+
+.impreso {
+  --hondo: calc(20 * var(--u));
+
+  position: absolute;
+  inset: calc(20 * var(--u)) calc(14 * var(--u)) calc(130 * var(--u));
+  display: grid;
+  grid-template: 'arte' minmax(0, 1fr) 'datos' auto / minmax(0, 1fr);
+  border: max(2px, 3 * var(--u)) solid var(--tinta-negro);
+
+  :host(.horizontal) & {
+    --hondo: calc(30 * var(--u));
+
+    inset: calc(26 * var(--u)) calc(238 * var(--u)) calc(26 * var(--u)) calc(40 * var(--u));
+    grid-template: 'arte datos' minmax(0, 1fr) / 47fr 53fr;
+  }
+}
+
+.arte {
+  grid-area: arte;
+  margin-bottom: calc(var(--hondo) * -1);
+
+  :host(.horizontal) & {
+    margin: 0 calc(var(--hondo) * -1) 0 0;
+  }
+}
+
+/* El papel recorta la ilustración con la misma orilla que su cartel */
+.mancha {
+  grid-area: datos;
+  background: var(--papel);
+  clip-path: var(--corte);
+}
+
+.barniz {
+  grid-area: 1 / 1 / -1 / -1;
+  overflow: hidden;
+
+  div {
+    position: absolute;
+    inset: -20% -70%;
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.95) 30%, transparent 36%) 0 0 / 0.5rem 0.5rem,
+      rgb(255 255 255 / 0.5);
+    mask-image: linear-gradient(108deg, transparent 36%, rgb(0 0 0 / 0.85) 45%, rgb(0 0 0 / 0.1) 51%, rgb(0 0 0 / 0.55) 55%, transparent 63%);
+    opacity: 0;
+  }
+}
+
+.barniz,
+.datos,
+.fecha,
+.sello {
+  position: relative;
+}
+
+.datos {
+  grid-area: datos;
+  display: grid;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+  padding: calc(var(--hondo) + 9 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u));
+
+  :host(.horizontal) & {
+    align-content: space-between;
+    padding: calc(20 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u)) calc(var(--hondo) + 22 * var(--u));
+  }
+}
+
+.nombre {
+  container-type: inline-size;
+  font: 400 1rem / 0.85 var(--letra-cartel);
+  text-transform: uppercase;
+}
+
+.linea {
+  display: block;
+  font-size: calc(var(--t) * 1cqi);
+  white-space: nowrap;
+}
+
+.acento {
+  padding-top: 0.15em;
+}
+
+.gira {
+  display: block;
+  margin-top: 2cqi;
+  padding-top: 2cqi;
+  border-top: max(2px, 4 * var(--u)) solid;
+}
+
+.pie {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(10 * var(--u));
+}
+
+.lugar {
+  min-width: 0;
+  font-size: max(0.75rem, 14.5 * var(--u));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+
+  strong {
+    display: block;
+    font-weight: 750;
+    font-stretch: 108%;
+  }
+
+  :host(.horizontal) & {
+    font-size: max(0.8125rem, 19 * var(--u));
+  }
+
+  :host(.horizontal) &.largo {
+    font-size: max(0.75rem, 15 * var(--u));
+  }
+}
+
+.hora {
+  flex: none;
+  font: 400 calc(38 * var(--u)) / 0.9 var(--letra-cartel);
+  white-space: nowrap;
+
+  :host(.horizontal) & {
+    font-size: calc(58 * var(--u));
+  }
+}
+
+.fecha {
+  grid-area: arte;
+  place-self: start end;
+
+  :host(.horizontal) & {
+    place-self: start;
+  }
+}
+
+.dia {
+  display: grid;
+  justify-items: center;
+  padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(8 * var(--u));
+  color: var(--tinta-papel);
+  background: var(--tinta-negro);
+  font: 700 max(0.6875rem, 12 * var(--u)) / 1.2 var(--letra-datos);
+  text-transform: uppercase;
+
+  b {
+    font: 400 calc(62 * var(--u)) / 0.84 var(--letra-cartel);
+  }
+
+  :host(.horizontal) & {
+    padding: calc(10 * var(--u)) calc(13 * var(--u)) calc(12 * var(--u));
+    font-size: max(0.6875rem, 16 * var(--u));
+
+    b {
+      font-size: calc(92 * var(--u));
+    }
+  }
+}
+
+/* En la esquina libre del arte, lejos del nombre y del motivo, que vive al centro */
+.sello {
+  --tamano-estampa: calc(34 * var(--u));
+
+  grid-area: arte;
+  place-self: start;
+  margin: calc(13 * var(--u)) 0 0 calc(-3 * var(--u));
+
+  :host(.horizontal) & {
+    --tamano-estampa: calc(54 * var(--u));
+
+    place-self: end start;
+    margin: 0 0 calc(20 * var(--u)) calc(-12 * var(--u));
+  }
+}

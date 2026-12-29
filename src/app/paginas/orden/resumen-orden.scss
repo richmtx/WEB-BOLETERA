@@ -93,3 +93,48 @@ dd {
     font: 700 var(--texto-chico) / 1 var(--letra-datos);
   }
 }
+
+:host(.compacto) {
+  gap: var(--espacio-3) var(--espacio-12);
+  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-8);
+  clip-path: none;
+
+  > * {
+    margin-inline: 0;
+  }
+
+  h2 {
+    max-width: 40rem;
+    font: 400 1.75rem / 1.05 var(--letra-cartel);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .total dd {
+    font-size: 1.75rem;
+  }
+}
+
+@media (min-width: 44rem) {
+  :host(.compacto) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    h2,
+    .cuando {
+      grid-column: 1;
+    }
+
+    dl {
+      display: flex;
+      gap: var(--espacio-8);
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: center;
+
+      > div {
+        display: grid;
+        align-content: space-between;
+        padding-top: var(--espacio-2);
+      }
+    }
+  }
+}

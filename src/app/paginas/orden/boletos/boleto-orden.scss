@@ -1,0 +1,163 @@
+/* 1 --u es una unidad del contorno: 360 × 612 parado y 1000 × 480 acostado */
+:host {
+  --u: calc(var(--ancho-boleto) / 360);
+
+  display: block;
+  color: var(--letra);
+}
+
+:host(.horizontal) {
+  --u: calc(var(--ancho-boleto) / 1000);
+}
+
+.eje,
+.cara,
+.elegir {
+  position: absolute;
+  inset: 0;
+}
+
+.eje {
+  transform-style: preserve-3d;
+}
+
+.cara {
+  backface-visibility: hidden;
+}
+
+.reverso {
+  transform: rotateY(180deg);
+}
+
+.sombra,
+.papel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sombra {
+  opacity: 0.45;
+}
+
+.papel {
+  fill: var(--papel);
+  stroke: var(--tinta-negro);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+
+  :host(.horizontal) & {
+    stroke-width: 5;
+  }
+}
+
+.troquel {
+  stroke: var(--letra);
+  stroke-width: 3;
+  stroke-dasharray: 7 8;
+
+  :host(.horizontal) & {
+    stroke-width: 4;
+    stroke-dasharray: 10 11;
+  }
+}
+
+/* Al reverso, el talón queda del otro lado, como en un boleto de verdad */
+:host(.horizontal) .reverso .papel {
+  transform: scaleX(-1);
+}
+
+/* ——— Talón ——— */
+
+.talon {
+  position: absolute;
+  inset: auto calc(20 * var(--u)) calc(17 * var(--u));
+  height: calc(92 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(9 * var(--u));
+  font: 400 calc(40 * var(--u)) / 1 var(--letra-cartel);
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  b {
+    font-size: calc(100 * var(--u));
+    font-weight: 400;
+    line-height: 0.8;
+  }
+
+  :host(.horizontal) & {
+    inset: calc(30 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u)) calc(800 * var(--u));
+    height: auto;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    font-size: calc(54 * var(--u));
+
+    b {
+      font-size: calc(236 * var(--u));
+      line-height: 0.76;
+    }
+  }
+
+  :host(.horizontal) .reverso & {
+    inset-inline: calc(30 * var(--u)) calc(800 * var(--u));
+  }
+}
+
+/* ——— Reverso: el QR manda y nada se le encima ——— */
+
+.indicacion {
+  position: absolute;
+  inset: calc(26 * var(--u)) calc(24 * var(--u)) auto;
+  font: 400 calc(38 * var(--u)) / 0.96 var(--letra-cartel);
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+
+  :host(.horizontal) & {
+    inset: 0 auto 0 calc(262 * var(--u));
+    display: grid;
+    align-content: center;
+    width: calc(268 * var(--u));
+    font-size: calc(74 * var(--u));
+    text-align: left;
+    text-wrap: wrap;
+  }
+}
+
+.qr {
+  position: absolute;
+  inset: calc(108 * var(--u)) auto auto calc(22 * var(--u));
+  width: calc(316 * var(--u));
+  color: #000;
+  background: #fff;
+
+  :host(.horizontal) & {
+    inset: calc(24 * var(--u)) calc(44 * var(--u)) auto auto;
+    width: calc(392 * var(--u));
+  }
+}
+
+/* El código va sobre el mismo blanco, por debajo del margen del QR */
+.codigo {
+  padding-bottom: calc(12 * var(--u));
+  font: 750 calc(25 * var(--u)) / 1.2 var(--letra-datos);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+
+  :host(.horizontal) & {
+    padding-bottom: calc(5 * var(--u));
+    font-size: calc(30 * var(--u));
+  }
+}
+
+.elegir {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+}

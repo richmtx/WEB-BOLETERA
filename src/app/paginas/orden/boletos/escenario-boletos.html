@@ -1,0 +1,73 @@
+<div class="luces" #luces><app-fondo-escenario [tinta]="luz()" /></div>
+
+<header>
+  <ng-content />
+  @if (puedeRepetir()) {
+    <button class="repetir" type="button" [class.oculto]="fase() !== 'abierto'" (click)="repetir()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H3V9h18v8h-4M7 14h10v7H7z" /></svg>
+      <span>Volver a imprimir</span>
+    </button>
+  }
+</header>
+
+<div #sala class="sala">
+  <app-taquilla />
+
+  <div class="mazo" [class.en-ranura]="fase() !== 'abierto'">
+    <div class="tira" data-tira aria-hidden="true" [style.--papel]="'var(--tinta-' + datos()[0].tinta + ')'">
+      @for (puente of puentes; track $index) {
+        <i data-puente></i>
+      }
+    </div>
+    @for (dato of datos(); track dato.codigo) {
+      <app-boleto-orden
+        [datos]="dato"
+        [horizontal]="horizontal()"
+        [alFrente]="$index === activo() && (fase() === 'abierto' || fase() === 'colgando')"
+        [cara]="$index === activo() ? cara() : 'frente'"
+        [elegible]="esElegible($index)"
+        (elegir)="elegir($index)"
+        (click)="alTocar($index)"
+        (pointerdown)="alBajar($event, $index)"
+        (pointermove)="alMover($event, $index)"
+        (pointerup)="alSoltar($event)"
+        (pointercancel)="alCancelar()"
+        (pointerenter)="asomar($event, $index)"
+        (pointerleave)="alSalir()"
+      />
+    }
+  </div>
+</div>
+
+<footer>
+  @if (fase() === 'abierto') {
+    @if (varios()) {
+      <button class="flecha anterior" type="button" aria-label="Boleto anterior" (click)="avanzar(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" /></svg>
+      </button>
+    }
+    <p class="cual">{{ varios() ? 'Boleto ' + datos()[activo()].cual : 'Tu boleto' }}</p>
+    @if (varios()) {
+      <button class="flecha siguiente" type="button" aria-label="Boleto siguiente" (click)="avanzar(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20" /></svg>
+      </button>
+    }
+    <button class="voltear" type="button" (click)="voltear()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.500 8.500 0 0 1 15 -1.500M20 3v5h-5M20 15a8.500 8.500 0 0 1 -15 1.500M4 21v-5h5" /></svg>
+      <span><b>{{ cara() === 'frente' ? 'Frente.' : 'Reverso.' }}</b> {{ cara() === 'frente' ? 'Ver el QR' : 'Ver el frente' }}</span>
+    </button>
+    <button class="principal" type="button" [attr.aria-disabled]="guardado() === 'generando'" (click)="guardar()">
+      {{ guardado() === 'generando' ? 'Generando…' : 'Guardar boleto' }}
+    </button>
+  } @else {
+    <p class="pista" [class.oculto]="fase() === 'preparando'">
+      {{ fase() === 'colgando' ? 'Jálalo para arrancarlo' : 'Imprimiendo ' + cuantos() }}
+    </p>
+    <button class="principal" type="button" [class.oculto]="fase() !== 'colgando'" (click)="arrancar()">Arrancar boleto</button>
+    <button class="saltar" type="button" (click)="saltar()">Saltar</button>
+  }
+</footer>
+@if (guardado() === 'fallo') {
+  <p class="fallo" role="alert">No pudimos crear la imagen. Intenta de nuevo o toma una captura del QR.</p>
+}
+<p class="solo-lectores" role="status">{{ anuncio() }}</p>

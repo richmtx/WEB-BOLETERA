@@ -20,7 +20,7 @@ import { Component, input } from '@angular/core';
       background: var(--tinta-negro);
       outline: 3px solid var(--tinta-papel);
       outline-offset: -8px;
-      font: 400 clamp(3rem, 20cqi, 5rem) / 0.9 var(--letra-cartel);
+      font: 400 var(--tamano-estampa, clamp(3rem, 20cqi, 5rem)) / 0.9 var(--letra-cartel);
       text-transform: uppercase;
       white-space: nowrap;
       transform: rotate(-9deg);

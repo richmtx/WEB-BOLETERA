@@ -1,8 +1,27 @@
-<app-enlace-cartelera />
+@if (!hayBoletos()) {
+  <app-enlace-cartelera />
+}
 
-@if (orden(); as datos) {
+@if (hayBoletos() && orden(); as datos) {
+  <app-escenario-boletos
+    [boletos]="entrega.boletos()"
+    [evento]="evento()"
+    [ordenId]="datos.id"
+    [reciente]="pagoReciente()"
+  >
+    <app-enlace-cartelera [corto]="true" />
+    <h1 #encabezado class="titulo-escenario" tabindex="-1">{{ titulo() }}</h1>
+  </app-escenario-boletos>
+  <app-resumen-orden
+    [compacto]="true"
+    [orden]="datos"
+    [evento]="evento()"
+    [sinEvento]="sinEvento()"
+    [vista]="vista()"
+  />
+} @else if (orden(); as datos) {
   <div class="orden">
-    <section class="bloque" [attr.data-tono]="tono()" aria-labelledby="titulo-orden">
+    <section class="bloque" [attr.data-tono]="tono()" [class.en-espera]="vista() === 'pagada' && esperaBoletos()" aria-labelledby="titulo-orden">
       <h1 #encabezado id="titulo-orden" tabindex="-1">{{ titulo() }}</h1>
 
       @switch (vista()) {
@@ -47,7 +66,20 @@
           <a class="accion" [routerLink]="['/eventos', datos.eventoId]">Volver al evento</a>
         }
         @case ('pagada') {
-          <p>¡Nos vemos ahí! Tus boletos llegarán al correo que escribiste al apartarlos.</p>
+          @if (esperaBoletos()) {
+            <div class="preparando" role="status">
+              <app-esperando />
+              <p>Preparando tus boletos…</p>
+            </div>
+          } @else if (entrega.estado() === 'fallo') {
+            <div class="etiqueta" role="alert">
+              Tu pago está confirmado, pero todavía no pudimos traer tus boletos. No vuelvas a pagar:
+              revisa tu conexión e intenta otra vez.
+            </div>
+            <button class="accion" type="button" (click)="pedirBoletos()">Reintentar</button>
+          } @else {
+            <p>¡Nos vemos ahí! Tus boletos llegarán al correo que escribiste al apartarlos.</p>
+          }
           <a class="accion" routerLink="/">Ver la cartelera</a>
         }
       }

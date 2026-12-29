@@ -22,3 +22,9 @@ export interface DatosOrden {
   correoComprador: string;
   cantidad: number;
 }
+
+/** Cada boleto de una orden pagada. El código es lo que se lee en la entrada. */
+export interface BoletoEmitido {
+  numero: number;
+  codigo: string;
+}

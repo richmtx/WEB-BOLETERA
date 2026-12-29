@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, tap, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { DatosOrden, Orden } from '../modelos/orden';
+import { BoletoEmitido, DatosOrden, Orden } from '../modelos/orden';
 
 const ESPERA_CONSULTA = 15_000;
 const ESPERA_ENVIO = 30_000;
@@ -25,6 +25,11 @@ export class ServicioOrdenes {
 
   obtener(id: string): Observable<Orden> {
     return this.http.get<Orden>(this.ruta(id)).pipe(timeout(ESPERA_CONSULTA));
+  }
+
+  /** Solo responde si la orden está pagada; las órdenes antiguas dan una lista vacía. */
+  obtenerBoletos(id: string): Observable<BoletoEmitido[]> {
+    return this.http.get<BoletoEmitido[]>(`${this.ruta(id)}/boletos`).pipe(timeout(ESPERA_CONSULTA));
   }
 
   pagar(id: string): Observable<{ url: string }> {
