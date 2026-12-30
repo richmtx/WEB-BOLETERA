@@ -24,12 +24,32 @@ const MODULOS: readonly ((x: number, y: number) => string)[] = [
   (x, y) => [0, 40, 80].map((dy) => rectangulo(x, y + dy, LADO, 20)).join(''),
 ];
 
+/**
+ * Inserción binaria: el orden sale solo de la semilla. Un sort() con comparador al azar depende
+ * del navegador, y Chrome cambia de método después de varios dibujos. boletera-api usa la misma
+ * función para el cartel del correo, así que las dos deben cambiar juntas.
+ */
+function barajar(lista: readonly number[], azar: Azar): number[] {
+  const barajada: number[] = [];
+  for (const elemento of lista) {
+    let desde = 0;
+    let hasta = barajada.length;
+    while (desde < hasta) {
+      const mitad = (desde + hasta) >> 1;
+      if (azar.entre(-1, 1) < 0) hasta = mitad;
+      else desde = mitad + 1;
+    }
+    barajada.splice(desde, 0, elemento);
+  }
+  return barajada;
+}
+
 /** Retícula y símbolos de código. */
 export function dibujarConferencia(azar: Azar): Dibujo {
   const base: Forma[] = [];
   const encima: Forma[] = [];
   const simbolos: Forma[] = [];
-  const baraja = [0, 1, 2, 3, 4, 5].sort(() => azar.entre(-1, 1));
+  const baraja = barajar([0, 1, 2, 3, 4, 5], azar);
   let turno = 0;
 
   for (let fila = 0; fila < 6; fila++) {

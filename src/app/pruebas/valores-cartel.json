@@ -1,0 +1,552 @@
+[
+  {
+    "id": 4,
+    "nombre": "Concierto de Rock en Español",
+    "descripcion": "Una noche con las mejores bandas de rock nacional.",
+    "tipo": "rock",
+    "giro": 0.05,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "amarillo",
+    "tintas": ["bermellon", "papel"],
+    "titular": [
+      ["Concierto de", 25.36],
+      ["Rock en Español", 19.97]
+    ],
+    "huella": "200189171cf4556c34f190f8a185b4239b8df8d3f2880287ec3533707841e073"
+  },
+  {
+    "id": 25,
+    "nombre": "Los Faroles de Abril: Gira Luz de Barrio",
+    "descripcion": "La banda de rock Los Faroles de Abril presenta en vivo las canciones de su nuevo disco, Luz de Barrio, junto con sus temas más conocidos.",
+    "tipo": "rock",
+    "giro": -0.98,
+    "fechaALaDerecha": true,
+    "fondo": "bermellon",
+    "panel": "bermellon",
+    "tintas": ["azul", "amarillo", "papel"],
+    "titular": [
+      ["Los Faroles", 28.06],
+      ["de Abril", 40.26]
+    ],
+    "huella": "6fe2e9b2dafa938429b63147bd90618347aa9817a71471977b6c52df8bc16008"
+  },
+  {
+    "id": 26,
+    "nombre": "Marina Solveira: Noche de Boleros",
+    "descripcion": "Un concierto íntimo de voz, piano y guitarra con boleros originales. Cupo muy limitado.",
+    "tipo": "boleros",
+    "giro": -0.79,
+    "fechaALaDerecha": true,
+    "fondo": "azul",
+    "panel": "rosa",
+    "tintas": ["azul", "papel", "bermellon"],
+    "titular": [
+      ["Marina", 44.73],
+      ["Solveira", 37.68]
+    ],
+    "huella": "2bd844feb2f8ea8d3af4dd4f187755cf5ffbb78dd67169465b81eab6bd4f3aac"
+  },
+  {
+    "id": 27,
+    "nombre": "La casa de los relojes dormidos",
+    "descripcion": "Tres hermanos vuelven a la casa familiar y descubren que cada reloj guarda un secreto. Obra de teatro de la compañía Telón de Papel.",
+    "tipo": "teatro",
+    "giro": -0.32,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "negro",
+    "tintas": ["amarillo", "rosa", "papel", "bermellon"],
+    "titular": [
+      ["La casa de", 31.12],
+      ["los relojes", 29.32],
+      ["dormidos", 34.84]
+    ],
+    "huella": "79738f8c856a08b0f5a78185f9d8b9433954ee19ead0cc9af572fddf84798b01"
+  },
+  {
+    "id": 28,
+    "nombre": "Beto Carranzuela: Se me hizo tarde",
+    "descripcion": "Noche de comedia en vivo sobre el tráfico, la familia y las excusas para llegar tarde. Para mayores de 18 años.",
+    "tipo": "comedia",
+    "giro": -0.88,
+    "fechaALaDerecha": false,
+    "fondo": "rosa",
+    "panel": "turquesa",
+    "tintas": ["rosa", "amarillo", "papel", "bermellon"],
+    "titular": [
+      ["Beto", 46],
+      ["Carranzuela", 25]
+    ],
+    "huella": "b355a9b87570664131bc7a1545ca0da26c51330e784007facc4fa642c82bd1b5"
+  },
+  {
+    "id": 29,
+    "nombre": "Festival Raíz y Viento",
+    "descripcion": "Un día completo de música, cocina regional y talleres al aire libre, con doce agrupaciones independientes en dos escenarios.",
+    "tipo": "festival",
+    "giro": -0.73,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "rosa", "bermellon", "papel", "azul"],
+    "titular": [
+      ["Festival", 38.9],
+      ["Raíz y Viento", 25.39]
+    ],
+    "huella": "803e6c715c7da38474ea77977136c00a4e138b7d4b9b6b235c7c6cb9ba2d6688"
+  },
+  {
+    "id": 30,
+    "nombre": "Conferencia Código Abierto en Español",
+    "descripcion": "Charlas y talleres sobre desarrollo web, bases de datos y colaboración en proyectos de código abierto, para todos los niveles.",
+    "tipo": "conferencia",
+    "giro": -0.53,
+    "fechaALaDerecha": false,
+    "fondo": "papel",
+    "panel": "azul",
+    "tintas": ["papel", "rosa", "amarillo", "turquesa", "bermellon"],
+    "titular": [
+      ["Conferencia", 26.24],
+      ["Código Abierto", 22.05],
+      ["en Español", 29.57]
+    ],
+    "huella": "20edf6f1b646c5cc51fc10afa209fc34990640181ab19dcaf0d1d6aeb77b2e59"
+  },
+  {
+    "id": 1,
+    "nombre": "Noche de Rock",
+    "descripcion": "",
+    "tipo": "rock",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "amarillo",
+    "tintas": ["bermellon", "papel"],
+    "titular": [
+      ["Noche", 46],
+      ["de Rock", 42.8]
+    ],
+    "huella": "0bfaeb0c3d06e480e508c5b4e1e2aa33118170649ff9bcba678a1248a460dd95"
+  },
+  {
+    "id": 7,
+    "nombre": "Noche de Rock",
+    "descripcion": "",
+    "tipo": "rock",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "turquesa",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "papel", "bermellon"],
+    "titular": [
+      ["Noche", 46],
+      ["de Rock", 42.8]
+    ],
+    "huella": "601b0c14c066d91f2cbd3b8154044c1d1f9b661b66fc1213601e1a9d533b5565"
+  },
+  {
+    "id": 58,
+    "nombre": "Noche de Rock",
+    "descripcion": "",
+    "tipo": "rock",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "amarillo",
+    "tintas": ["bermellon", "papel"],
+    "titular": [
+      ["Noche", 46],
+      ["de Rock", 42.8]
+    ],
+    "huella": "326bfd348e19bfc2bae19b7cf74c7edb9cb3dd41e02c79229824b8639c649dfe"
+  },
+  {
+    "id": 1203,
+    "nombre": "Noche de Rock",
+    "descripcion": "",
+    "tipo": "rock",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "turquesa",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "papel"],
+    "titular": [
+      ["Noche", 46],
+      ["de Rock", 42.8]
+    ],
+    "huella": "a8e50c08490c673c44e0105e11cd695c9478efd55d538ee7e6e4b36d2b64af6a"
+  },
+  {
+    "id": 1,
+    "nombre": "Boleros de medianoche",
+    "descripcion": "",
+    "tipo": "boleros",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "azul",
+    "panel": "rosa",
+    "tintas": ["azul", "papel", "bermellon"],
+    "titular": [
+      ["Boleros de", 30.3],
+      ["medianoche", 27.52]
+    ],
+    "huella": "2b0fe9e4113c21124baf62b20d2a9fd1cce19f10f6e08005c0ccd7aab3440d4c"
+  },
+  {
+    "id": 7,
+    "nombre": "Boleros de medianoche",
+    "descripcion": "",
+    "tipo": "boleros",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "azul",
+    "panel": "rosa",
+    "tintas": ["azul", "papel", "bermellon"],
+    "titular": [
+      ["Boleros de", 30.3],
+      ["medianoche", 27.52]
+    ],
+    "huella": "8036b483721f324ed258381a0862be51c3989d23462b0cd179e634eb0f655f71"
+  },
+  {
+    "id": 58,
+    "nombre": "Boleros de medianoche",
+    "descripcion": "",
+    "tipo": "boleros",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "azul",
+    "panel": "rosa",
+    "tintas": ["azul", "papel", "bermellon"],
+    "titular": [
+      ["Boleros de", 30.3],
+      ["medianoche", 27.52]
+    ],
+    "huella": "2c82f079912f56036a6cad2e1cafbe2c4430f19710087dcdc3ec3c33eaefee98"
+  },
+  {
+    "id": 1203,
+    "nombre": "Boleros de medianoche",
+    "descripcion": "",
+    "tipo": "boleros",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "azul",
+    "panel": "rosa",
+    "tintas": ["azul", "papel", "bermellon"],
+    "titular": [
+      ["Boleros de", 30.3],
+      ["medianoche", 27.52]
+    ],
+    "huella": "d104b2fb8e8d3018cc2bf67ac52e185b72cbf719ea69e3cfcb33d04b10c090fd"
+  },
+  {
+    "id": 1,
+    "nombre": "Teatro en corto",
+    "descripcion": "",
+    "tipo": "teatro",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "negro",
+    "tintas": ["amarillo", "rosa", "papel", "bermellon"],
+    "titular": [
+      ["Teatro", 46],
+      ["en corto", 37.32]
+    ],
+    "huella": "24ae03426acf820be22217db56c92e6d150b72bbf5f923725d5830736fad0bb1"
+  },
+  {
+    "id": 7,
+    "nombre": "Teatro en corto",
+    "descripcion": "",
+    "tipo": "teatro",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "negro",
+    "tintas": ["amarillo", "rosa", "papel", "bermellon"],
+    "titular": [
+      ["Teatro", 46],
+      ["en corto", 37.32]
+    ],
+    "huella": "c7dc0853737e56be177d0badf852d66d3768a5a12f91e1ddfead97ef4487859c"
+  },
+  {
+    "id": 58,
+    "nombre": "Teatro en corto",
+    "descripcion": "",
+    "tipo": "teatro",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "negro",
+    "tintas": ["amarillo", "rosa", "papel", "bermellon"],
+    "titular": [
+      ["Teatro", 46],
+      ["en corto", 37.32]
+    ],
+    "huella": "7e2d17ebd890da0128a46949207f74fe4369b746fc411171645e01ae2737595b"
+  },
+  {
+    "id": 1203,
+    "nombre": "Teatro en corto",
+    "descripcion": "",
+    "tipo": "teatro",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "amarillo",
+    "panel": "negro",
+    "tintas": ["amarillo", "rosa", "papel", "bermellon"],
+    "titular": [
+      ["Teatro", 46],
+      ["en corto", 37.32]
+    ],
+    "huella": "8eb4f9d492b5875b48536add3bc4be3c2591893fe15bbfdb39072e8ec2e3ba09"
+  },
+  {
+    "id": 1,
+    "nombre": "Comedia: Risa y media",
+    "descripcion": "",
+    "tipo": "comedia",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "rosa",
+    "panel": "turquesa",
+    "tintas": ["rosa", "amarillo", "papel", "bermellon"],
+    "titular": [["Comedia", 39.78]],
+    "huella": "6e1309cb77ad6ab771318bb3d9eaaae7ef09cd591d578384b40818171bcc3631"
+  },
+  {
+    "id": 7,
+    "nombre": "Comedia: Risa y media",
+    "descripcion": "",
+    "tipo": "comedia",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "rosa",
+    "panel": "turquesa",
+    "tintas": ["rosa", "amarillo", "papel", "bermellon"],
+    "titular": [["Comedia", 39.78]],
+    "huella": "772df65fd724f08d8893f2d50f94e0264d1f937076fa23e7f9f1371252cbedfe"
+  },
+  {
+    "id": 58,
+    "nombre": "Comedia: Risa y media",
+    "descripcion": "",
+    "tipo": "comedia",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "rosa",
+    "panel": "amarillo",
+    "tintas": ["rosa", "turquesa", "papel", "bermellon"],
+    "titular": [["Comedia", 39.78]],
+    "huella": "a7d691449f3062533c4fca5e35cbeaf0e066e4cb1716dbe86a4249d40d1dc2b8"
+  },
+  {
+    "id": 1203,
+    "nombre": "Comedia: Risa y media",
+    "descripcion": "",
+    "tipo": "comedia",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "rosa",
+    "panel": "amarillo",
+    "tintas": ["rosa", "turquesa", "papel", "bermellon"],
+    "titular": [["Comedia", 39.78]],
+    "huella": "a4db5fa87f19503994d82454f6609103baa8583e71005c6aae3dcdd7df5638a5"
+  },
+  {
+    "id": 1,
+    "nombre": "Festival del Río",
+    "descripcion": "",
+    "tipo": "festival",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "rosa", "bermellon", "papel", "azul"],
+    "titular": [
+      ["Festival", 38.9],
+      ["del Río", 46]
+    ],
+    "huella": "64eb9fc94fa87632e274b1e506c6c7be4d6787ea26e5b3b295e26e4b5f82cd82"
+  },
+  {
+    "id": 7,
+    "nombre": "Festival del Río",
+    "descripcion": "",
+    "tipo": "festival",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "rosa", "bermellon", "papel", "azul"],
+    "titular": [
+      ["Festival", 38.9],
+      ["del Río", 46]
+    ],
+    "huella": "8ec8e7a90a8a89d2132e83c1475c76e91cd79b0d3f1c1e5ff2098f66d3fd42e7"
+  },
+  {
+    "id": 58,
+    "nombre": "Festival del Río",
+    "descripcion": "",
+    "tipo": "festival",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "rosa", "bermellon", "papel", "azul"],
+    "titular": [
+      ["Festival", 38.9],
+      ["del Río", 46]
+    ],
+    "huella": "db57e8d625706f5073b81e640783e6cc497d89d355955ac319275c655acae075"
+  },
+  {
+    "id": 1203,
+    "nombre": "Festival del Río",
+    "descripcion": "",
+    "tipo": "festival",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "amarillo",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "rosa", "bermellon", "papel", "azul"],
+    "titular": [
+      ["Festival", 38.9],
+      ["del Río", 46]
+    ],
+    "huella": "37422edae4a3c4dc54e140862c6cb536c45460358f032df50d762fca371a952b"
+  },
+  {
+    "id": 1,
+    "nombre": "Congreso de tecnología",
+    "descripcion": "",
+    "tipo": "conferencia",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "papel",
+    "panel": "azul",
+    "tintas": ["papel", "amarillo", "rosa", "turquesa", "bermellon"],
+    "titular": [
+      ["Congreso de", 26.57],
+      ["tecnología", 29.28]
+    ],
+    "huella": "df185bdf129ab1e6bee2dab69cf7e0f9d4116cc2936698d17cc0f96fdd05a8d7"
+  },
+  {
+    "id": 7,
+    "nombre": "Congreso de tecnología",
+    "descripcion": "",
+    "tipo": "conferencia",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "papel",
+    "panel": "azul",
+    "tintas": ["papel", "amarillo", "turquesa", "rosa", "bermellon"],
+    "titular": [
+      ["Congreso de", 26.57],
+      ["tecnología", 29.28]
+    ],
+    "huella": "fc43b39c0d7780a310152b9c11fbc3375b25ef9720a4a9e9ec4f0f1f07c79d25"
+  },
+  {
+    "id": 58,
+    "nombre": "Congreso de tecnología",
+    "descripcion": "",
+    "tipo": "conferencia",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "papel",
+    "panel": "azul",
+    "tintas": ["papel", "turquesa", "amarillo", "rosa", "bermellon"],
+    "titular": [
+      ["Congreso de", 26.57],
+      ["tecnología", 29.28]
+    ],
+    "huella": "b62ce7cdaaf60f4e01ddbb57702a24dc2b5a762fb27f78470199aab3fcdf7287"
+  },
+  {
+    "id": 1203,
+    "nombre": "Congreso de tecnología",
+    "descripcion": "",
+    "tipo": "conferencia",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "papel",
+    "panel": "azul",
+    "tintas": ["papel", "rosa", "amarillo", "turquesa", "bermellon"],
+    "titular": [
+      ["Congreso de", 26.57],
+      ["tecnología", 29.28]
+    ],
+    "huella": "4fbf3a36b127e4effa74fb095bafa6fe1e64868ba11647db443656ac55b53bfc"
+  },
+  {
+    "id": 1,
+    "nombre": "Gran función",
+    "descripcion": "",
+    "tipo": "general",
+    "giro": -1.22,
+    "fechaALaDerecha": true,
+    "fondo": "turquesa",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "bermellon", "azul", "papel"],
+    "titular": [
+      ["Gran", 46],
+      ["función", 41.68]
+    ],
+    "huella": "30dc76154d26da9ff07ac28ca03217a118f16871691b1eea072b08171fcd0a0d"
+  },
+  {
+    "id": 7,
+    "nombre": "Gran función",
+    "descripcion": "",
+    "tipo": "general",
+    "giro": -1.09,
+    "fechaALaDerecha": true,
+    "fondo": "amarillo",
+    "panel": "amarillo",
+    "tintas": ["rosa", "turquesa", "azul", "papel"],
+    "titular": [
+      ["Gran", 46],
+      ["función", 41.68]
+    ],
+    "huella": "930b2b1817e2f0ac31a1fee31d54b78d17c4a82a1ce575e1c227e0fe2725d5a8"
+  },
+  {
+    "id": 58,
+    "nombre": "Gran función",
+    "descripcion": "",
+    "tipo": "general",
+    "giro": -0.68,
+    "fechaALaDerecha": true,
+    "fondo": "turquesa",
+    "panel": "turquesa",
+    "tintas": ["amarillo", "bermellon", "azul", "papel"],
+    "titular": [
+      ["Gran", 46],
+      ["función", 41.68]
+    ],
+    "huella": "418f5c6c6da38c9ffbc82a9da6deea49ac2f67f465b4d3fb0b83b629410f7034"
+  },
+  {
+    "id": 1203,
+    "nombre": "Gran función",
+    "descripcion": "",
+    "tipo": "general",
+    "giro": 1.1,
+    "fechaALaDerecha": false,
+    "fondo": "amarillo",
+    "panel": "amarillo",
+    "tintas": ["rosa", "turquesa", "azul", "papel"],
+    "titular": [
+      ["Gran", 46],
+      ["función", 41.68]
+    ],
+    "huella": "d78c97996ad88ca3843539da170ec710347da4a93a47af1fe0c644eac18cd8e5"
+  }
+]

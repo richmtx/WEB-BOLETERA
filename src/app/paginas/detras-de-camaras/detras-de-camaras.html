@@ -27,6 +27,7 @@
       [tinta]="tinta()"
       [cantidad]="cantidad()"
       [duracion]="viaje()"
+      [yaPaso]="yaPaso()"
       [abierta]="abierta()"
       (elegir)="alternarFicha($event)"
     />
@@ -41,7 +42,7 @@
           <h2>{{ titular().titulo }}</h2>
           <p>{{ titular().texto }}</p>
           <div class="acciones">
-            @if (faltaPagar()) {
+            @if (puedePagar()) {
               <a class="boton claro" [routerLink]="['/ordenes', datos.id]">Ir a pagar</a>
             }
             @if (funcion.puedeRepetir() || funcion.repitiendo()) {
@@ -53,7 +54,7 @@
         </div>
       }
       @if (recorrido().averia; as averia) {
-        <app-averia-correo [averia]="averia" [restante]="funcion.restante()" [fin]="recorrido().fin" />
+        <app-averia-correo [averia]="averia" [restante]="funcion.restante()" [fin]="recorrido().fin" [yaPaso]="yaPaso()" />
       }
     </section>
   </div>

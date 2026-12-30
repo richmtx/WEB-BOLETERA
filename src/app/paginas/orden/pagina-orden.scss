@@ -113,10 +113,18 @@ p {
   }
 }
 
-.hueco {
-  height: 32rem;
-  background: color-mix(in srgb, var(--color-pared), var(--tinta-negro) 14%);
-  animation: latido 900ms ease-in-out infinite alternate;
+/* Sobre la pared vacía y sin ocupar lugar: no se parece a ningún diseño ni mueve al que sigue */
+.espera {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  animation: asomar 200ms 350ms backwards;
+
+  p:focus {
+    outline: none;
+  }
 }
 
 /* La espera suele durar un parpadeo: solo se ve si se nota */
@@ -166,12 +174,6 @@ p {
 @keyframes asomar {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes latido {
-  from {
-    opacity: 0.55;
   }
 }
 

@@ -18,13 +18,16 @@ import { CanalPasos } from './canal-pasos';
 import { describir } from './contenido';
 import { FichaDeEstacion } from './ficha-estacion';
 import { MapaMetro } from './mapa-metro';
-import { ClaveEstacion } from './recorrido';
+import { ClaveEstacion, leerRecorrido } from './recorrido';
 import { RegistroTecnico } from './registro-tecnico';
 import { Reproductor } from './reproductor';
 
 const ACOSTADO = '(min-width: 44rem)';
 /** Del tiempo de cada paso, lo que dura el trayecto; el resto es para leer */
 const PARTE_DEL_VIAJE = 0.72;
+
+/** setTimeout no acepta esperas más largas */
+const ESPERA_MAXIMA = 2 ** 31 - 1;
 
 type Carga = 'cargando' | 'listo' | 'no-existe' | 'invalida' | 'error';
 
@@ -97,12 +100,24 @@ export class DetrasDeCamaras {
           titulo: 'Sin recorrido guardado',
           texto: 'Esta orden es de antes de que la boletera anotara cada paso. Aun así, puedes tocar las estaciones para ver cómo viaja una compra.',
         }
-      : describir(this.recorrido(), this.cantidad()),
+      : describir(this.recorrido(), this.cantidad(), this.yaPaso()),
   );
   protected readonly conexion = computed(() => CONEXIONES[this.canal.conexion()]);
-  protected readonly faltaPagar = computed(
-    () => !this.funcion.repitiendo() && !this.recorrido().fin && this.recorrido().ultima >= 0 && this.recorrido().ultima < 2,
-  );
+  /** Se está poniendo al día: el paso en pantalla ya quedó atrás. La repetición lleva su propio aviso. */
+  protected readonly yaPaso = computed(() => {
+    if (this.funcion.repitiendo()) return false;
+    if (!this.funcion.alDia()) return true;
+    // El historial llega de uno en uno: el primer paso puede verse antes de que lleguen los demás.
+    const { ultima, fin } = this.recorrido();
+    return this.orden()?.estado !== 'pendiente' && !fin && (ultima === 0 || ultima === 1);
+  });
+  /** Se acabó el tiempo para pagar, aunque la API todavía no cierre la orden */
+  private readonly vencio = signal(false);
+  /** Depende de lo que se sabe de la orden, no de por dónde va la animación. */
+  protected readonly puedePagar = computed(() => {
+    const { ultima, fin } = leerRecorrido(this.canal.pasos());
+    return this.orden()?.estado === 'pendiente' && !this.vencio() && !fin && ultima >= 0 && ultima < 2;
+  });
 
   constructor() {
     pedirNoindex();
@@ -116,9 +131,20 @@ export class DetrasDeCamaras {
     effect(() => {
       if (this.esAntigua()) untracked(() => this.canal.cerrar());
     });
+    effect((alLimpiar) => {
+      const limite = Date.parse(this.orden()?.expiraEn ?? '');
+      let turno: ReturnType<typeof setTimeout>;
+      const revisar = () => {
+        const falta = limite - Date.now();
+        this.vencio.set(falta <= 0);
+        if (falta > 0) turno = setTimeout(revisar, Math.min(falta, ESPERA_MAXIMA));
+      };
+      revisar(); // Sin hora límite "falta" es NaN: nunca vence.
+      alLimpiar(() => clearTimeout(turno));
+    });
     // Se anuncia al ponerse al día, no en cada parada ni en cada segundo.
     effect(() => {
-      if (this.carga() !== 'listo' || !this.funcion.alDia()) return;
+      if (this.carga() !== 'listo' || !this.funcion.alDia() || this.yaPaso()) return;
       const { titulo, texto } = this.titular();
       this.anuncio.set(`${titulo}. ${texto}`);
     });

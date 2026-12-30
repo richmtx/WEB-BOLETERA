@@ -32,6 +32,7 @@ import { esUrlDeStripe } from '../../utilidades/url-pago';
 import { AccesoCamaras } from './acceso-camaras';
 import { CargaBoletos } from './boletos/carga-boletos';
 import { EscenarioBoletos } from './boletos/escenario-boletos';
+import { adelantarLetraCartel } from './boletos/recursos';
 import { ContadorOrden } from './contador-orden';
 import { Esperando } from './esperando';
 import { deducirVista, PLAZOS, TITULOS } from './estado-orden';
@@ -39,6 +40,8 @@ import { InterruptorFalla } from './interruptor-falla';
 import { ResumenOrden } from './resumen-orden';
 
 const CADA_CUANTO = 2000;
+/** Si la letra del cartel no llega, el escenario se abre sin ella */
+const PLAZO_LETRA = 3000;
 
 type Carga = 'cargando' | 'listo' | 'no-existe' | 'invalida' | 'error';
 
@@ -86,6 +89,10 @@ export class PaginaOrden {
   private readonly esperaAgotada = signal(false);
   /** La orden pasó de pendiente a pagada con la página abierta */
   private readonly seConfirmoAqui = signal(false);
+  /** Se volvieron a pedir los boletos después de un fallo */
+  private readonly reintentando = signal(false);
+  /** Sin la letra del cartel, los textos del escenario brincarían al llegar */
+  private readonly letraLista = signal(false);
 
   protected readonly vista = computed(() => {
     const orden = this.orden();
@@ -121,11 +128,22 @@ export class PaginaOrden {
         return 'turquesa';
     }
   });
+  /**
+   * Todavía no se sabe qué diseño toca. Una orden pagada espera aquí hasta tener todo, para pasar
+   * de una vez al escenario. Al reintentar ya hay un diseño en pantalla, y ese se queda.
+   */
+  protected readonly enEspera = computed(() => {
+    if (!this.orden()) return this.carga() === 'cargando';
+    if (this.vista() !== 'pagada' || this.reintentando()) return false;
+    const estado = this.entrega.estado();
+    return estado === 'cargando' || (estado !== 'fallo' && !(this.letraLista() && (this.evento() || this.sinEvento())));
+  });
   /** Boletos y evento listos; sin evento también se muestran, porque el QR es lo que importa */
   protected readonly hayBoletos = computed(
     () =>
       this.vista() === 'pagada' &&
       this.entrega.estado() === 'listo' &&
+      this.letraLista() &&
       (!!this.evento() || this.sinEvento()),
   );
   protected readonly esperaBoletos = computed(
@@ -154,6 +172,7 @@ export class PaginaOrden {
 
   constructor() {
     pedirNoindex();
+    this.traerLetra();
 
     effect((alLimpiar) => {
       const id = this.id();
@@ -196,6 +215,7 @@ export class PaginaOrden {
     effect(() => {
       this.vista();
       this.hayBoletos();
+      this.enEspera();
       untracked(() => this.cuidarFoco());
     });
 
@@ -227,6 +247,7 @@ export class PaginaOrden {
   }
 
   protected pedirBoletos(): void {
+    this.reintentando.set(true);
     this.reintento.unsubscribe();
     this.reintento = this.entrega.pedir(this.id());
     // El botón desaparece mientras se intenta: el foco pasa al título.
@@ -250,6 +271,7 @@ export class PaginaOrden {
   private empezar(id: string): Subscription {
     this.orden.set(null);
     this.seConfirmoAqui.set(false);
+    this.reintentando.set(false);
     this.evento.set(null);
     this.carga.set('cargando');
     this.esperaAgotada.set(false);
@@ -278,6 +300,13 @@ export class PaginaOrden {
       this.seConfirmoAqui.set(true);
     }
     this.orden.set(orden);
+  }
+
+  private traerLetra(): void {
+    const seguir = () => this.letraLista.set(true);
+    const limite = setTimeout(seguir, PLAZO_LETRA);
+    this.destruir.onDestroy(() => clearTimeout(limite));
+    adelantarLetraCartel(this.documento).then(seguir, seguir);
   }
 
   private soltarPedido(pedido: Subscription): void {

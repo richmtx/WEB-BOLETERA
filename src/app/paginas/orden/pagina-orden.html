@@ -1,8 +1,13 @@
-@if (!hayBoletos()) {
+@if (!hayBoletos() && !enEspera()) {
   <app-enlace-cartelera />
 }
 
-@if (hayBoletos() && orden(); as datos) {
+@if (enEspera()) {
+  <div class="espera" role="status">
+    <app-esperando />
+    <p #encabezado tabindex="-1">Cargando tu orden…</p>
+  </div>
+} @else if (hayBoletos() && orden(); as datos) {
   <app-escenario-boletos
     [boletos]="entrega.boletos()"
     [evento]="evento()"
@@ -116,13 +121,6 @@
       >
         <button class="boton" type="button" (click)="reintentar()">Reintentar</button>
       </app-aviso>
-    }
-    @default {
-      <div class="orden" role="status">
-        <span class="solo-lectores">Cargando tu orden…</span>
-        <div class="hueco" aria-hidden="true"></div>
-        <div class="hueco" aria-hidden="true"></div>
-      </div>
     }
   }
 }

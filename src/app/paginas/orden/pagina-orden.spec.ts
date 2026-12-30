@@ -77,13 +77,35 @@ describe('PaginaOrden', () => {
 
   it('pagada: pide y muestra los boletos, sin repetir la pila', async () => {
     const { titulo, pagina, arnes } = await abrir({ estado: 'pagada' });
-    expect(titulo()).toBe('Pago confirmado');
     await vi.waitFor(() =>
       http.expectOne(`${URL_ORDEN}/boletos`).flush([{ numero: 1, codigo: 'BOL-AAAA-BBBB-CCCC' }]),
     );
     await arnes.fixture.whenStable();
+    expect(titulo()).toBe('Pago confirmado');
     expect(pagina.querySelectorAll('app-boleto-orden').length).toBe(1);
     expect(pagina.querySelector('app-pila-boletos')).toBeNull();
+  });
+
+  it('pagada: una sola espera neutra, sin nada del diseño con resumen, hasta el escenario', async () => {
+    const arnes = await RouterTestingHarness.create(`/ordenes/${orden.id}`);
+    const pagina = arnes.routeNativeElement!;
+    const espera = pagina.querySelector('.espera')!;
+    const sigueIgual = async () => {
+      await arnes.fixture.whenStable();
+      expect(pagina.querySelector('.espera')).toBe(espera);
+      expect(pagina.querySelector('.bloque, app-resumen-orden, app-enlace-cartelera, app-escenario-boletos')).toBeNull();
+    };
+    await sigueIgual();
+    http.expectOne(URL_ORDEN).flush({ ...orden, estado: 'pagada' });
+    await sigueIgual();
+    await vi.waitFor(() =>
+      http.expectOne(`${URL_ORDEN}/boletos`).flush([{ numero: 1, codigo: 'BOL-AAAA-BBBB-CCCC' }]),
+    );
+    await sigueIgual(); // Falta el evento.
+    http.expectOne(`${environment.apiUrl}/eventos/1`).flush(crearEvento());
+    await arnes.fixture.whenStable();
+    expect(pagina.querySelector('.espera')).toBeNull();
+    expect(pagina.querySelector('app-escenario-boletos')).toBeTruthy();
   });
 
   it('pagada sin boletos: solo confirma el pago', async () => {
@@ -104,6 +126,8 @@ describe('PaginaOrden', () => {
     expect(titulo()).toBe('Pago confirmado');
     expect(pagina.querySelector('[role="alert"]')!.textContent).toContain('pago está confirmado');
     pagina.querySelector<HTMLButtonElement>('button.accion')!.click();
+    await arnes.fixture.whenStable();
+    expect(pagina.querySelector('.bloque')!.textContent).toContain('Preparando tus boletos'); // No regresa a la espera.
     await vi.waitFor(() => http.expectOne(`${URL_ORDEN}/boletos`).flush([]));
   });
 

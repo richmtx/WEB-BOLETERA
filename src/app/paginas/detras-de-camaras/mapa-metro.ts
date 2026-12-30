@@ -44,6 +44,7 @@ import { PLANO_ALTO, PLANO_ANCHO, reposar, trazarTramo, trazarViaje, ubicar } fr
               [estacion]="estacion"
               [arriba]="acostado() && $even"
               [vertical]="!acostado()"
+              [yaPaso]="yaPaso()"
               [abierta]="abierta() === estacion.clave"
               [attr.data-sacudida]="sacudida() && estacion.clave === 'correo' ? sacudida() : null"
               [style.left]="porcentaje(plano().estaciones[$index][0], plano().ancho)"
@@ -88,6 +89,7 @@ export class MapaMetro {
   /** Cuánto tarda el boleto en llegar a la siguiente estación */
   readonly duracion = input.required<number>();
   readonly abierta = input<ClaveEstacion | null>(null);
+  readonly yaPaso = input(false);
   readonly elegir = output<ClaveEstacion>();
 
   protected readonly contorno = trazarContorno(BOLETO_HORIZONTAL);

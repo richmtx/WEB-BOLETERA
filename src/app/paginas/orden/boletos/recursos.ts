@@ -16,6 +16,12 @@ export async function cargarTipografias(documento: Document, datos: DatosBoleto)
   await documento.fonts.ready;
 }
 
+/** El navegador no baja una letra hasta que la usa: así llega junto con los boletos y no después. */
+export async function adelantarLetraCartel(documento: Document): Promise<void> {
+  const letra = getComputedStyle(documento.documentElement).getPropertyValue('--letra-cartel');
+  if (letra) await documento.fonts?.load(`400 80px ${letra}`, 'ABC');
+}
+
 export async function traerImagen(documento: Document, ruta: string): Promise<HTMLImageElement> {
   const imagen = documento.createElement('img');
   imagen.src = ruta;

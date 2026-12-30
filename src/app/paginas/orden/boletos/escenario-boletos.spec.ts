@@ -262,3 +262,29 @@ describe('EscenarioBoletos', () => {
     expect(uno('[role="alert"]').textContent).toContain('No pudimos crear la imagen');
   });
 });
+
+/** jsdom no acomoda la página, así que se hace la cuenta con los estilos que de verdad se aplican. */
+it.each([320, 340, 359])('a %i px "Guardar boleto" cabe entre las flechas, y todas se pueden tocar', (pantalla) => {
+  const fixture = TestBed.createComponent(EscenarioBoletos);
+  fixture.componentRef.setInput('boletos', [{ numero: 1, codigo: 'BOL-AAAA-BBBB-CCCC' }]);
+  fixture.componentRef.setInput('evento', crearEvento());
+  fixture.componentRef.setInput('ordenId', 'x');
+  fixture.detectChanges();
+  const angosta = [...document.styleSheets]
+    .flatMap((hoja) => [...hoja.cssRules])
+    .filter((regla) => regla instanceof CSSMediaRule)
+    .find(({ media }) => media.mediaText.includes('max-width: 22.49rem'))!;
+  const reglas = [...angosta.cssRules] as CSSStyleRule[];
+  const leer = (selector: string, propiedad: string) =>
+    reglas.find((regla) => regla.selectorText.startsWith(selector))!.style.getPropertyValue(propiedad);
+
+  const columnas = leer('footer', 'grid-template-columns').split(' ');
+  const flecha = parseFloat(columnas[0]) * 16;
+  expect(columnas.at(-1)).toBe(columnas[0]);
+  expect(flecha).toBeGreaterThanOrEqual(44);
+  expect(parseFloat(leer('.principal', 'padding-inline'))).toBe(0);
+  const TEXTO = 153; // "Guardar boleto" medido en Chrome
+  const ORILLA = 16;
+  const HUECO = 8;
+  expect(pantalla - 2 * (ORILLA + flecha + HUECO) - TEXTO).toBeGreaterThanOrEqual(2 * 12);
+});

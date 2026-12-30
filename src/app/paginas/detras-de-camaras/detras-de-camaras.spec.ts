@@ -96,6 +96,49 @@ describe('DetrasDeCamaras', () => {
     expect(pagina.querySelector('.claro')).toBeNull();
   });
 
+  it('ponerse al día en una orden terminada: nunca invita a pagar y habla en pasado', async () => {
+    const completa = [...COMPRA, crearFalla(42, 1, 41_300, 5_000), crearPaso(45, 'correo_enviado', 47_000)];
+    const { arnes, pagina, titulo } = await abrir(completa.slice(0, 1), { estado: 'pagada' });
+    // El primer paso se ve antes de que llegue el resto del historial.
+    const vistos = new Set<string>();
+    const mirar = () => {
+      arnes.detectChanges();
+      expect(pagina.querySelector('.claro')).toBeNull();
+      expect(pagina.querySelector('app-mapa-metro')!.textContent).not.toContain('En curso');
+      vistos.add(pagina.querySelector('.ahora')?.textContent ?? '');
+    };
+    mirar();
+    CanalDePrueba.ultimo.mandar(...completa.slice(1));
+    await vi.waitFor(
+      () => {
+        mirar();
+        expect(titulo()).toContain('se recuperó solo');
+      },
+      { timeout: 9000, interval: 40 },
+    );
+    const textos = [...vistos].join('|');
+    for (const pasado of ['Boletos apartados', 'Página de pago creada', 'Correo en su cola', 'ya ocurrió']) {
+      expect(textos).toContain(pasado);
+    }
+    expect(textos).not.toMatch(/Esperando el pago|Pagando en Stripe|Enviando el correo|lo va a reintentar/);
+  }, 12_000);
+
+  it('"Ir a pagar" depende de la orden: está desde el primer paso y se va al pagar o al vencer', async () => {
+    const pendiente = await abrir(COMPRA.slice(0, 2));
+    await vi.waitFor(() => expect(pendiente.pagina.querySelector('.claro')).toBeTruthy());
+    // Llega el pago: se va de inmediato, aunque la animación siga en el paso anterior.
+    CanalDePrueba.ultimo.mandar(...COMPRA.slice(2));
+    pendiente.arnes.detectChanges();
+    expect(pendiente.pagina.querySelector('.claro')).toBeNull();
+  });
+
+  it('"Ir a pagar" desaparece cuando se acaba el tiempo', async () => {
+    const { arnes, pagina } = await abrir(COMPRA.slice(0, 1), { expiraEn: new Date(Date.now() + 600).toISOString() });
+    arnes.detectChanges();
+    expect(pagina.querySelector('.claro')).toBeTruthy();
+    await vi.waitFor(() => expect(pagina.querySelector('.claro')).toBeNull(), { timeout: 3000 });
+  });
+
   it('orden antigua sin recorrido: lo dice y suelta el canal', async () => {
     const { pagina, titulo } = await abrir([], { estado: 'pagada' });
     await vi.waitFor(() => http.expectOne(`${URL_ORDEN}/bitacora`).flush([]), { timeout: 2000 });

@@ -10,12 +10,12 @@ import { Averia, Fin } from './recorrido';
   template: `
     @if (!fin()) {
       <div class="cuenta" role="timer">
-        @if (restante()) {
+        @if (restante() && !yaPaso()) {
           <span class="rotulo">Próximo intento en</span>
           <b>{{ cifras() }}</b>
         } @else {
           <span class="rotulo">Intento {{ intento() + 1 }}</span>
-          <b class="palabra">Reintentando</b>
+          <b class="palabra">{{ yaPaso() ? 'Ya se hizo' : 'Reintentando' }}</b>
         }
       </div>
     }
@@ -42,6 +42,8 @@ export class AveriaCorreo {
   readonly averia = input.required<Averia>();
   readonly restante = input.required<number | null>();
   readonly fin = input.required<Fin>();
+  /** El recorrido se está poniendo al día: ese reintento quedó atrás */
+  readonly yaPaso = input(false);
 
   protected readonly cifras = computed(() => formatearRestante(this.restante() ?? 0));
   protected readonly intento = computed(() => this.averia().ultima.intento ?? this.averia().fallas);

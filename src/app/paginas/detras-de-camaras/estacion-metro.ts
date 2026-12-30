@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { formatearHora, formatearLapso } from '../../utilidades/lapso';
-import { FICHAS, LETREROS } from './contenido';
+import { FICHAS, leerLetrero } from './contenido';
 import { Pictograma } from './pictograma';
 import { Estacion } from './recorrido';
 
@@ -39,19 +39,24 @@ export class EstacionMetro {
   readonly arriba = input(false);
   readonly vertical = input(false);
   readonly abierta = input(false);
+  /** El recorrido se está poniendo al día: lo que se ve ya ocurrió */
+  readonly yaPaso = input(false);
   readonly elegir = output<void>();
 
   protected readonly ficha = computed(() => FICHAS[this.estacion().clave]);
   protected readonly rota = computed(() => ['averiada', 'detenida'].includes(this.estacion().estado));
+  private readonly letrero = computed(() =>
+    leerLetrero(this.estacion().estado, !!this.estacion().paso, this.yaPaso()),
+  );
   /** Una estación lista enseña su hora; las demás, su estado con palabras */
   protected readonly dato = computed(() => {
     const { estado, paso } = this.estacion();
-    if (estado !== 'lista') return LETREROS[estado];
+    if (estado !== 'lista') return this.letrero();
     return paso ? formatearHora(paso.creadoEn) : 'Sin registro';
   });
   protected readonly descripcion = computed(() => {
-    const { estado, paso, lapso } = this.estacion();
-    const partes = [this.ficha().nombre, this.ficha().tecnologia, LETREROS[estado]];
+    const { paso, lapso } = this.estacion();
+    const partes = [this.ficha().nombre, this.ficha().tecnologia, this.letrero()];
     if (paso) partes.push(formatearHora(paso.creadoEn));
     if (lapso !== null) partes.push(`${formatearLapso(lapso)} después de la estación anterior`);
     return `${partes.join(', ')}.`;

@@ -75,6 +75,14 @@ export const LETREROS: Record<EstadoEstacion, string> = {
   cerrada: 'Cerrada',
 };
 
+/** Mientras el recorrido se pone al día, nada de esto está pasando ahora. */
+export function leerLetrero(estado: EstadoEstacion, llego: boolean, yaPaso: boolean): string {
+  if (!yaPaso) return LETREROS[estado];
+  if (estado === 'averiada') return 'Falló';
+  if (estado === 'activa') return llego ? 'Ya ocurrió' : LETREROS.pendiente;
+  return LETREROS[estado];
+}
+
 export const NOMBRES_PASO: Record<TipoPaso, string> = {
   orden_apartada: 'Boletos apartados',
   sesion_pago_creada: 'Página de pago creada en Stripe',
@@ -92,8 +100,11 @@ export interface Titular {
   texto: string;
 }
 
-/** Lo que está pasando en este momento, en una frase que entienda cualquiera. */
-export function describir({ ultima, averia, fin }: Recorrido, cantidad: number): Titular {
+/**
+ * Lo que está pasando en este momento, en una frase que entienda cualquiera.
+ * Con yaPaso, el recorrido se está poniendo al día y ese paso quedó atrás.
+ */
+export function describir({ ultima, averia, fin }: Recorrido, cantidad: number, yaPaso = false): Titular {
   const uno = cantidad === 1;
   if (fin === 'entregado') {
     return averia
@@ -110,8 +121,11 @@ export function describir({ ultima, averia, fin }: Recorrido, cantidad: number):
     return { titulo: 'El correo se detuvo', texto: 'Se usaron todos los intentos. El pago y los boletos siguen a salvo.' };
   }
   if (averia) {
+    if (yaPaso) return { titulo: 'El correo falló', texto: 'Este paso ya ocurrió: la cola lo reintentó sola. El pago y los boletos ya estaban a salvo.' };
     return { titulo: 'El correo falló', texto: 'La cola lo va a reintentar sola. El pago y los boletos ya están a salvo.' };
   }
+  const pasado = yaPaso && describirPasado(ultima, uno);
+  if (pasado) return pasado;
   switch (ultima) {
     case -1:
       return { titulo: 'Preparando el viaje', texto: 'Aquí aparecerá cada paso de la compra en cuanto ocurra.' };
@@ -127,6 +141,20 @@ export function describir({ ultima, averia, fin }: Recorrido, cantidad: number):
       return { titulo: 'Boletos creados', texto: 'Se guardaron en la misma transacción que el pago.' };
     default:
       return { titulo: 'Enviando el correo', texto: 'Está en su propia cola: si algo falla, el pago no se entera.' };
+  }
+}
+
+/** Los demás pasos ya se cuentan en pasado. */
+function describirPasado(ultima: number, uno: boolean): Titular | null {
+  switch (ultima) {
+    case 0:
+      return { titulo: 'Boletos apartados', texto: `Este paso ya ocurrió: ${uno ? 'el boleto salió' : 'los boletos salieron'} de la venta.` };
+    case 1:
+      return { titulo: 'Página de pago creada', texto: 'Este paso ya ocurrió: Stripe preparó la página para pagar.' };
+    case 5:
+      return { titulo: 'Correo en su cola', texto: 'Este paso ya ocurrió: si algo falla ahí, el pago no se entera.' };
+    default:
+      return null;
   }
 }
 

@@ -165,6 +165,21 @@ footer {
   font-weight: 650;
 }
 
+/* Celulares muy angostos: flechas más delgadas y "Voltear" en dos renglones, para que todo quepa */
+@media (max-width: 22.49rem) {
+  footer {
+    grid-template-columns: 2.75rem 1fr 1fr 2.75rem;
+  }
+
+  .voltear b {
+    display: block;
+  }
+
+  .principal {
+    padding-inline: 0;
+  }
+}
+
 @media (min-width: 44rem) {
   .repetir span {
     position: static;
